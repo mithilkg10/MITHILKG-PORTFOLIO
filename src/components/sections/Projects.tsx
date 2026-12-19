@@ -134,11 +134,6 @@ export function Projects() {
                             Report (PDF)
                           </MagneticButton>
                         )}
-                        {"fileUrl" in project && project.fileUrl && (
-                          <MagneticButton href={project.fileUrl} variant="secondary" external>
-                            Packet Tracer file
-                          </MagneticButton>
-                        )}
                         {"liveDemo" in project && project.liveDemo && (
                           <MagneticButton href={project.liveDemo} variant="secondary" external={project.liveDemo.startsWith("http")}>
                             {project.id === "vyomrix-security-platform" ? "Recruiter demo" : project.id === "carbon-credit-project" || project.id === "veto-financial-crime" ? "Live demo" : "Live evidence demo"}

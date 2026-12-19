@@ -34,7 +34,6 @@ export default async function ProjectDeepDive({ params }: Props) {
           <div className="project-actions mt-6 flex flex-wrap gap-3">
             {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="magnetic-button-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"><GitBranch className="h-4 w-4 shrink-0" /> View GitHub repository</a>}
             {project.reportUrl && <a href={project.reportUrl} target="_blank" rel="noopener noreferrer" className="magnetic-button-secondary inline-flex min-h-12 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold">Read the full report (PDF)</a>}
-            {project.fileUrl && <a href={project.fileUrl} download className="magnetic-button-secondary inline-flex min-h-12 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold">Download Packet Tracer file</a>}
             {project.liveDemoUrl && <Link href={project.liveDemoUrl} className="magnetic-button-secondary inline-flex min-h-12 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold">{project.slug === "carbon-credit-exchange" || project.slug === "veto-financial-crime-triage" ? "Open live demo" : "Open evidence demo"}</Link>}
           </div>
         </header>

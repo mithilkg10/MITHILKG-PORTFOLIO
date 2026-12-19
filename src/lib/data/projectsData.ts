@@ -30,7 +30,6 @@ export interface ProjectData {
   researchPaperUrl?: string;
   githubUrl?: string;
   reportUrl?: string;
-  fileUrl?: string;
   liveDemoUrl?: string;
   technicalDocsUrl?: string;
 }
@@ -81,7 +80,7 @@ const details: Record<string, {
     architecture: "R CORE links three branch routers over OSPF area 0: R TECH for Development, QA and IT, R BUSINESS for Finance, HR and Executive, and R SERVICES for the shared servers, file server and Training Laboratory. Management, conference and the simulated internet sit directly on R CORE.",
     diagram: "flowchart TB\n  I[Simulated internet] --> C[R CORE: ZPF and IPS]\n  C --> M[Management and AAA]\n  C --> CF[Conference]\n  C --> T[R TECH: Dev, QA, IT]\n  C --> B[R BUSINESS: Finance, HR, Exec]\n  C --> S[R SERVICES: servers, files, training]",
     testing: "Tested permitted and blocked paths between departments, DHCP relay, DNS, web, two way mail with a partner domain, FTP permissions, SSH with RADIUS on all four routers, local fallback during a RADIUS outage, and IPS alerts. Most negative tests used ICMP; FTP and Telnet were also tested.",
-    deployment: "Built and tested in Cisco Packet Tracer 9.0.1. The Packet Tracer file and the full report are available to download.",
+    deployment: "Built and tested in Cisco Packet Tracer 9.0.1. The full report is available to download, with account details removed.",
     limitations: "R CORE and each server are single points of failure, some rules still use permit ip, wireless uses shared WPA2 keys, and a simulation cannot show behaviour under real load or real attacks. The next step is a second core path with backup DHCP, DNS and AAA servers.",
   },
 };
@@ -111,7 +110,6 @@ export const detailedProjects: ProjectData[] = projects.map((project) => {
     futureImprovements: detail.limitations,
     githubUrl: "github" in project ? project.github : undefined,
     reportUrl: "reportUrl" in project ? project.reportUrl : undefined,
-    fileUrl: "fileUrl" in project ? project.fileUrl : undefined,
     liveDemoUrl: "liveDemo" in project ? project.liveDemo ?? undefined : undefined,
   };
 });
