@@ -28,7 +28,9 @@ export interface ProjectData {
   tradeOffs: string;
   futureImprovements: string;
   researchPaperUrl?: string;
-  githubUrl: string;
+  githubUrl?: string;
+  reportUrl?: string;
+  fileUrl?: string;
   liveDemoUrl?: string;
   technicalDocsUrl?: string;
 }
@@ -68,6 +70,20 @@ const details: Record<string, {
     deployment: "The live portfolio range is a safe evidence replay. VM capture and response remain local to the isolated lab.",
     limitations: "This is a controlled lab, not a production SOC or evidence of real-world compromise. The public replay does not expose the private VMs.",
   },
+  "veto-financial-crime-triage": {
+    architecture: "Data source adapter → point in time feature store → rules and scoring as pure functions → platform layer for cases, audit and role checks → React interface that only reads selectors.",
+    diagram: "flowchart LR\n  D[Data source adapter] --> F[Feature store]\n  F --> R[Rules and scoring]\n  R --> P[Cases, audit and roles]\n  P --> U[Investigator desks]",
+    testing: "Measured on a seeded synthetic bank over 30 days with rule set v1. Ground truth labels sit in a separate map read only by the measurement code.",
+    deployment: "Runs fully in the browser on Vercel; nothing leaves the visitor's tab.",
+    limitations: "Research prototype on synthetic data. The bank and every customer are fictional, and the detection figures have not been tested on real payment traffic.",
+  },
+  "medtechnx-secure-enterprise-network": {
+    architecture: "R CORE links three branch routers over OSPF area 0: R TECH for Development, QA and IT, R BUSINESS for Finance, HR and Executive, and R SERVICES for the shared servers, file server and Training Laboratory. Management, conference and the simulated internet sit directly on R CORE.",
+    diagram: "flowchart TB\n  I[Simulated internet] --> C[R CORE: ZPF and IPS]\n  C --> M[Management and AAA]\n  C --> CF[Conference]\n  C --> T[R TECH: Dev, QA, IT]\n  C --> B[R BUSINESS: Finance, HR, Exec]\n  C --> S[R SERVICES: servers, files, training]",
+    testing: "Tested permitted and blocked paths between departments, DHCP relay, DNS, web, two way mail with a partner domain, FTP permissions, SSH with RADIUS on all four routers, local fallback during a RADIUS outage, and IPS alerts. Most negative tests used ICMP; FTP and Telnet were also tested.",
+    deployment: "Built and tested in Cisco Packet Tracer 9.0.1. The Packet Tracer file and the full report are available to download.",
+    limitations: "R CORE and each server are single points of failure, some rules still use permit ip, wireless uses shared WPA2 keys, and a simulation cannot show behaviour under real load or real attacks. The next step is a second core path with backup DHCP, DNS and AAA servers.",
+  },
 };
 
 export const detailedProjects: ProjectData[] = projects.map((project) => {
@@ -93,7 +109,9 @@ export const detailedProjects: ProjectData[] = projects.map((project) => {
     challenges: project.challenges,
     tradeOffs: detail.limitations,
     futureImprovements: detail.limitations,
-    githubUrl: project.github,
-    liveDemoUrl: project.liveDemo ?? undefined,
+    githubUrl: "github" in project ? project.github : undefined,
+    reportUrl: "reportUrl" in project ? project.reportUrl : undefined,
+    fileUrl: "fileUrl" in project ? project.fileUrl : undefined,
+    liveDemoUrl: "liveDemo" in project ? project.liveDemo ?? undefined : undefined,
   };
 });

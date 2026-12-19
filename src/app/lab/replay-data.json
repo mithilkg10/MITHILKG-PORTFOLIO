@@ -470,8 +470,8 @@
     "severity": "High",
     "origin": "KALI-ATTACK 192.168.56.10 to host only application 192.168.56.1:8085",
     "kaliRole": "Controlled request source.",
-    "method": "## Verified evidence flow\r\n\r\n```text\r\nKALI-ATTACK 192.168.56.10\r\nto controlled HTTP requests\r\nto synthetic application 192.168.56.1:8085\r\nto application request records\r\nto authored AppSec Sigma selections\r\nto VYOMRIX INC-7890B5F0\r\nto analyst containment and retest\r\n```\r\n\r\nKali was the genuine request source. The application bound only to the host only adapter.",
-    "observables": "| Source | Record | Result |\r\n|---|---|---|\r\n| KALI-ATTACK | Sanitized curl transcript | Source 192.168.56.10 confirmed |\r\n| Synthetic application | requests.jsonl | SQL injection bypass and path traversal confirmed |\r\n| WAZUH-MGR | Primary behavior alert | Not observed |\r\n| VYOMRIX | INC-7890B5F0 | Kali timeline and evidence references added |",
+    "method": "## Verified evidence flow\n\n```text\nKALI-ATTACK 192.168.56.10\nto controlled HTTP requests\nto synthetic application 192.168.56.1:8085\nto application request records\nto authored AppSec Sigma selections\nto VYOMRIX INC-7890B5F0\nto analyst containment and retest\n```\n\nKali was the genuine request source. The application bound only to the host only adapter.",
+    "observables": "| Source | Record | Result |\n|---|---|---|\n| KALI-ATTACK | Sanitized curl transcript | Source 192.168.56.10 confirmed |\n| Synthetic application | requests.jsonl | SQL injection bypass and path traversal confirmed |\n| WAZUH-MGR | Primary behavior alert | Not observed |\n| VYOMRIX | INC-7890B5F0 | Kali timeline and evidence references added |",
     "investigation": "The application log identifies 192.168.56.10 as the request source. The SQL injection request returned the synthetic admin row. The traversal request returned only `SYNTHETIC-LAB-DATA-NOT-A-REAL-SECRET`. The normal login retest returned unauthenticated. This establishes Kali as the real request source without claiming access to a public target or real data.",
     "containment": "The temporary service was stopped. Port 8085 no longer listened on 192.168.56.1. The request log remained readable and its SHA256 remained c1a113a1618f6e3927fb280edae83c24ec294a49b0a2977ef0eb16c412fc8973.",
     "remediation": "Use parameterized queries; resolve and enforce an allowlisted content root; return generic errors; add structured security logging and tests.",
@@ -494,15 +494,15 @@
     "sources": [
       {
         "file": "incidents/INC-005-web-attack/evidence/containment-confirmation.json",
-        "sha256": "111ebc4c74974b0bb119ebabe41930d38cacc6cf575a347b0e96038245eba316"
+        "sha256": "3f0b76611007fb3469e45f30beec632cf0005fabc83745dbbf6aaefffd092789"
       },
       {
         "file": "incidents/INC-005-web-attack/README.md",
-        "sha256": "871eb04d43ff4f3b34ead1bc4502e1019ce318ffe63ac8d7d5fdc5c542f89088"
+        "sha256": "fec025518c2fc03a49c394d0a343438a7e874d6ca87c145d3399f5de157847d5"
       },
       {
         "file": "incidents/INC-005-web-attack/CONTAINMENT.md",
-        "sha256": "bdaed78e7aaca8faed47cbad8bbdc370b327e9405041351eb3bbf5c3c57243b0"
+        "sha256": "aee512cde9f8bea4330640db4d699ba5ab02bbf0c689e9ae407241a906844a59"
       },
       {
         "file": "incidents/INC-005-web-attack/REMEDIATION.md",
@@ -510,7 +510,7 @@
       },
       {
         "file": "incidents/INC-005-web-attack/RETEST.md",
-        "sha256": "934241d2c3e1e7a406b0c427cad13a48aad27adc1451e06481f747869acd89ba"
+        "sha256": "5a9fba69e9105f054d789203b9f8d17c90374e46b8baa9a0f00bf71eaae1cb75"
       },
       {
         "file": "detections/sigma/web_sql_injection.yml",
@@ -570,8 +570,8 @@
     "severity": "Medium",
     "origin": "WIN-LAB-01 192.168.56.20 to KALI-ATTACK 192.168.56.10:8090",
     "kaliRole": "Isolated collection endpoint.",
-    "method": "## Verified evidence flow\r\n\r\n```text\r\nWIN-LAB-01 192.168.56.20\r\nto synthetic archive creation\r\nto HTTP transfer inside 192.168.56.0/24\r\nto KALI-ATTACK collector 192.168.56.10:8090\r\nto PowerShell 4104 and Wazuh 91819\r\nto VYOMRIX INC-4C4C2C05\r\nto receiver shutdown and payload removal\r\n```\r\n\r\nKali was the genuine isolated collection endpoint. The transfer never left the host only network.",
-    "observables": "| Source | Record | Result |\r\n|---|---|---|\r\n| WIN-LAB-01 | windows-transfer.json | HTTP 201, 489 bytes, source cleanup confirmed |\r\n| KALI-ATTACK | kali-collector.json | Source 192.168.56.20 and destination 192.168.56.10:8090 confirmed |\r\n| PowerShell | Event 4104 record 3406 | Archive and transfer script preserved |\r\n| WAZUH-MGR | Rule 91819 | Alert 1789381207.5448611 observed |\r\n| VYOMRIX | INC-4C4C2C05 | Kali collector and Wazuh evidence references added |\r\n\r\nSource and collector SHA256: 69755c314f43aef1f88ec80e2ec6f3e3fb78fcac8b1b15dc4ff7812b7478b936.",
+    "method": "## Verified evidence flow\n\n```text\nWIN-LAB-01 192.168.56.20\nto synthetic archive creation\nto HTTP transfer inside 192.168.56.0/24\nto KALI-ATTACK collector 192.168.56.10:8090\nto PowerShell 4104 and Wazuh 91819\nto VYOMRIX INC-4C4C2C05\nto receiver shutdown and payload removal\n```\n\nKali was the genuine isolated collection endpoint. The transfer never left the host only network.",
+    "observables": "| Source | Record | Result |\n|---|---|---|\n| WIN-LAB-01 | windows-transfer.json | HTTP 201, 489 bytes, source cleanup confirmed |\n| KALI-ATTACK | kali-collector.json | Source 192.168.56.20 and destination 192.168.56.10:8090 confirmed |\n| PowerShell | Event 4104 record 3406 | Archive and transfer script preserved |\n| WAZUH-MGR | Rule 91819 | Alert 1789381207.5448611 observed |\n| VYOMRIX | INC-4C4C2C05 | Kali collector and Wazuh evidence references added |\n\nSource and collector SHA256: 69755c314f43aef1f88ec80e2ec6f3e3fb78fcac8b1b15dc4ff7812b7478b936.",
     "investigation": "WIN-LAB-01 created three clearly synthetic files and compressed them into a 489 byte archive. KALI-ATTACK received the archive at 192.168.56.10:8090. Both systems calculated SHA256 69755c314f43aef1f88ec80e2ec6f3e3fb78fcac8b1b15dc4ff7812b7478b936. PowerShell 4104 record 3406 and Wazuh alert 1789381207.5448611 provide endpoint context. The collector record proves network receipt.",
     "containment": "Windows staging was removed. The Kali receiver process was stopped. Port 8090 was confirmed closed. The received synthetic archive and temporary receiver files were deleted after hash verification.",
     "remediation": "Apply data classification, DLP, destination allowlists, proxy logging, archive monitoring, and least-privilege controls.",
@@ -588,15 +588,15 @@
     "sources": [
       {
         "file": "incidents/INC-006-exfiltration/evidence/windows-transfer.json",
-        "sha256": "6967df02fe623fe6aefcf976f815cdd83f686dec96d256a29f5b442370a0a79e"
+        "sha256": "b59a19c1049f6ee728198e7d4e5880e3ddd527e459f2e22d344d982298dae216"
       },
       {
         "file": "incidents/INC-006-exfiltration/README.md",
-        "sha256": "1dc62e3b02c5f9105dbe2b59063ad94f8ebaeca59dc03162de36dd7f201c0350"
+        "sha256": "79523e74a6888e24cd78b1569cb84a760ed8353524880fa267ee10b1b90134f1"
       },
       {
         "file": "incidents/INC-006-exfiltration/CONTAINMENT.md",
-        "sha256": "74c1869f7b1ced757c30fa19473c14587a42f7763d1c6572898cbf1aa21c30be"
+        "sha256": "43a3f93b03a7f3e5e0e03035b0ac24630760c8889bd1e303d399723242e1e5d8"
       },
       {
         "file": "incidents/INC-006-exfiltration/REMEDIATION.md",
@@ -604,7 +604,7 @@
       },
       {
         "file": "incidents/INC-006-exfiltration/RETEST.md",
-        "sha256": "47030d2cf5085e1fd9cdee57c64e8badcab863a93a758b7395a5d9a6fb24602e"
+        "sha256": "218f43b2b63dfcf64fa5d6d0e3db4dc9deedad1299cd313b261afe624afbc66e"
       },
       {
         "file": "detections/sigma/powershell_archive_staging.yml",
@@ -612,7 +612,7 @@
       },
       {
         "file": "incidents/INC-006-exfiltration/evidence/wazuh-alerts-adversary.json",
-        "sha256": "a46e0fe81cdfdb9f84a4701adc970b33ff9b70e9f615b5b0da812b4584f456e1"
+        "sha256": "229e1ad8995da0a22086a2a7758584abf6c6eec802731148566790e3f9f26f4c"
       }
     ]
   }

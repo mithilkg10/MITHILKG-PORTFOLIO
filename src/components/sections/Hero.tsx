@@ -112,7 +112,7 @@ export function Hero() {
 
         <div className="range-proof-strip mt-14">
           <span><b>06</b> documented investigations</span>
-          <span><b>10</b> Sigma rules</span>
+          <span><b>10</b> Sigma rules, 7 validated</span>
           <span><b>01</b> custom Wazuh rule</span>
           <span><b>05</b> MITRE ATT&CK techniques</span>
           <Link href="/lab">Open Cyber Defense Lab ↗</Link>

@@ -22,7 +22,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://mithilgowda.com';
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://mithilkg-portfolio.vercel.app';
 
 export const metadata: Metadata = {
   title: "Mithil K Gowda | Cybersecurity Engineer",

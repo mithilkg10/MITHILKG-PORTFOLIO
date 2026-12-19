@@ -3,16 +3,12 @@
 import { motion } from "framer-motion";
 import { ArrowUp, Shield, CheckCircle2 } from "lucide-react";
 import { personal } from "@/lib/data/resume";
-import { VisitorTelemetry } from "@/components/ui/VisitorTelemetry";
 
 export function Footer() {
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
     <footer className="relative border-t border-white/10 bg-background/50 py-12 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 mb-12 flex justify-center">
-        <VisitorTelemetry />
-      </div>
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 md:flex-row">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">

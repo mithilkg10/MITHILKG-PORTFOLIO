@@ -124,12 +124,24 @@ export function Projects() {
 
                       <div className="project-actions flex flex-wrap gap-3 border-t border-white/10 pt-6">
                         <MagneticButton href={`/projects/${project.slug}`} variant="secondary">Case study</MagneticButton>
-                        <MagneticButton href={project.github} variant="secondary" external>
-                          <GitHubIcon className="h-4 w-4" /> Code
-                        </MagneticButton>
-                        {project.liveDemo && (
+                        {"github" in project && project.github && (
+                          <MagneticButton href={project.github} variant="secondary" external>
+                            <GitHubIcon className="h-4 w-4" /> Code
+                          </MagneticButton>
+                        )}
+                        {"reportUrl" in project && project.reportUrl && (
+                          <MagneticButton href={project.reportUrl} variant="secondary" external>
+                            Report (PDF)
+                          </MagneticButton>
+                        )}
+                        {"fileUrl" in project && project.fileUrl && (
+                          <MagneticButton href={project.fileUrl} variant="secondary" external>
+                            Packet Tracer file
+                          </MagneticButton>
+                        )}
+                        {"liveDemo" in project && project.liveDemo && (
                           <MagneticButton href={project.liveDemo} variant="secondary" external={project.liveDemo.startsWith("http")}>
-                            {project.id === "vyomrix-security-platform" ? "Recruiter demo" : project.id === "carbon-credit-project" ? "Live demo" : "Live evidence demo"}
+                            {project.id === "vyomrix-security-platform" ? "Recruiter demo" : project.id === "carbon-credit-project" || project.id === "veto-financial-crime" ? "Live demo" : "Live evidence demo"}
                           </MagneticButton>
                         )}
                         {"loginUrl" in project && project.loginUrl && (

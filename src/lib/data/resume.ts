@@ -102,16 +102,16 @@ export const researchItems = [
     id: "honeybee",
     slug: "honeybee-distributed-ai-defense",
     title: "ABHEDYA: Multi-Agent AI Cyber Defence",
-    tagline: "Network telemetry, threat scoring, and deception research prototype",
+    tagline: "Decentralised multi agent framework for network telemetry, threat scoring and deception",
     overview: "A controlled-lab prototype combining packet-derived telemetry, Kafka event transport, hybrid threat scoring, and a separate honeypot service.",
     architecture: "TShark/PyShark capture → Kafka or direct prediction → XGBoost, CNN-LSTM, and DQN decision layer → dashboard or deception trigger.",
-    conference: "ICIICE 2026 (acceptance listed in existing portfolio; confirmation requested)",
-    publication: "Accepted research listed in existing portfolio",
+    conference: "ICIICE 2026, accepted for oral presentation",
+    publication: "Book chapter in Metaheuristic Optimization for Social Good (first and corresponding author)",
     techStack: ["Python", "Kafka", "Flask", "PyShark", "TShark"],
     impact: "The repository documents implementation, a threat model, evaluation boundaries, and known limitations.",
     innovation: "The research explores coordinated scoring and deception; independent production detection performance is not claimed.",
     github: "https://github.com/mithilkg10/Multi-Agent-AI-Cyber-Defense-Framework",
-    paperUrl: "/research papers/CH32 (2).pdf",
+    paperUrl: "/research/abhedya_book_chapter.pdf",
     roles: ["General", "Cybersecurity Engineer", "SOC Analyst", "AI Security Engineer"],
   },
   {
@@ -127,7 +127,7 @@ export const researchItems = [
     impact: "The public repository documents a deployed demonstration and explicit security limitations.",
     innovation: "Explores governance and transaction traceability in a research prototype.",
     github: "https://github.com/mithilkg10/CARBON-EX-PLATFORM",
-    paperUrl: "/research papers/carbon paper .pdf",
+    paperUrl: "/research/carbonex_paper.pdf",
     roles: ["General", "Cybersecurity Engineer", "Application Security Engineer"],
   },
   {
@@ -137,7 +137,7 @@ export const researchItems = [
     tagline: "Architecture and projected performance model",
     overview: "A theoretical specification exploring security mechanisms for transaction authorisation.",
     architecture: "Layered research concept covering key lifecycle, integrity verification, privacy-preserving validation, and audit mechanisms.",
-    conference: "No publication status verified",
+    conference: "Not yet submitted for publication",
     publication: "Research specification",
     techStack: ["Cryptography", "Security Architecture"],
     impact: "The repository identifies the reference implementation, benchmark harness, threat model, and independent review as future work.",
@@ -214,7 +214,7 @@ export const certifications = [
     issuer: "Google",
     year: "2026",
     status: "Coursera",
-    url: "/certificates/google-cyber-security-professional-certificate.png",
+    url: "/certificates/google_cybersecurity_professional_certificate.png",
   },
   {
     id: "ibm-cyber",
@@ -234,11 +234,11 @@ export const certifications = [
   },
   {
     id: "ceh-cisco",
-    title: "Certified Ethical Hacker course",
+    title: "Ethical Hacker course",
     issuer: "Cisco",
     year: "2025",
     status: "Networking Academy",
-    url: "/certificates/cisco networking academy certified ethical hacker .jpg",
+    url: "/certificates/cisco_ethical_hacker_course.jpg",
   },
   {
     id: "ignou-cyber",
@@ -246,7 +246,7 @@ export const certifications = [
     issuer: "IGNOU",
     year: "2025",
     status: "SWAYAM",
-    url: "/certificates/introduction to cyber security.jpg",
+    url: "/certificates/ignou_introduction_to_cyber_security.jpg",
   },
   {
     id: "usable-security",
@@ -254,7 +254,7 @@ export const certifications = [
     issuer: "NPTEL",
     year: "2025",
     status: "Course completion",
-    url: "/certificates/systems and usable security.jpg",
+    url: "/certificates/nptel_systems_usable_security.jpg",
   },
   {
     id: "iot",
@@ -262,7 +262,7 @@ export const certifications = [
     issuer: "NPTEL",
     year: "2025",
     status: "Silver",
-    url: "/certificates/iot.jpg",
+    url: "/certificates/nptel_internet_of_things.jpg",
   },
   {
     id: "bi-analytics",
@@ -270,7 +270,7 @@ export const certifications = [
     issuer: "NPTEL",
     year: "2025",
     status: "Silver",
-    url: "/certificates/buissness intelligence and analytics.jpg",
+    url: "/certificates/nptel_business_intelligence_analytics.jpg",
   },
   {
     id: "gcp-nptel",
@@ -278,7 +278,7 @@ export const certifications = [
     issuer: "NPTEL",
     year: "2024",
     status: "Course completion",
-    url: "/certificates/google cloud somputing.jpg",
+    url: "/certificates/nptel_google_cloud_computing.jpg",
   },
 ];
 

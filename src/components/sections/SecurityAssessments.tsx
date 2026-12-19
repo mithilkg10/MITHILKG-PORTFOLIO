@@ -210,10 +210,10 @@ export function SecurityAssessments() {
                         <MagneticButton href="/Incident-report-analysis.pdf" variant="secondary" external>
                           View NIST Framework Analysis
                         </MagneticButton>
-                        <MagneticButton href="/report incident traffic analysed.pdf" variant="ghost" external>
+                        <MagneticButton href="/incident_traffic_analysis_report.pdf" variant="ghost" external>
                           View Traffic Analysis Report
                         </MagneticButton>
-                        <MagneticButton href="/incident report.pdf" variant="ghost" external>
+                        <MagneticButton href="/incident_report.pdf" variant="ghost" external>
                           View Incident Breakdown
                         </MagneticButton>
                       </div>

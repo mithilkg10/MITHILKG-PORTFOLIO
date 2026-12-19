@@ -19,4 +19,6 @@ export interface BlogPost {
 }
 
 // Keep only articles that do not present unverified project benchmarks as implemented results.
-export const blogPosts: BlogPost[] = [...weeklyIncidentPosts, ...recentBlogPosts];
+export const blogPosts: BlogPost[] = [...weeklyIncidentPosts, ...recentBlogPosts].sort(
+  (a, b) => Date.parse(b.date) - Date.parse(a.date),
+);

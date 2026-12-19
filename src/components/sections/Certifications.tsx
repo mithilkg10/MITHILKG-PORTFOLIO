@@ -19,8 +19,8 @@ export function Certifications() {
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           label="Certifications"
-          title="Verified Credentials"
-          description="IBM, Cisco CEH, IGNOU, and NPTEL credentials across cybersecurity, cloud computing, and analytics."
+          title="Certificates and Courses"
+          description="Google, IBM, Cisco Networking Academy, IGNOU and NPTEL certificates and courses in cyber security, cloud computing and analytics."
         />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -44,6 +44,7 @@ export function Certifications() {
                   {/* Front */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-black/40 p-6 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]">
                     <div
+                      aria-hidden="true"
                       className={`mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border bg-gradient-to-br ${colorClass} font-mono text-xl font-bold`}
                     >
                       {cert.issuer === "Google" ? (
@@ -59,7 +60,7 @@ export function Certifications() {
                   </div>
 
                   {/* Back */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[2rem] border border-white/20 bg-black/60 p-6 [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center rounded-[2rem] border border-white/20 bg-black/60 p-6 [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)]">
                     <p className="font-mono text-xs uppercase tracking-widest text-foreground/60">
                       {cert.issuer}
                     </p>
