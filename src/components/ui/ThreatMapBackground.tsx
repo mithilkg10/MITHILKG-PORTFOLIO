@@ -14,6 +14,7 @@ export function ThreatMapBackground() {
 
     let particles: Particle[] = [];
     let animationFrameId: number;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = { x: -1000, y: -1000 };
 
     // Responsive canvas sizing
@@ -23,10 +24,12 @@ export function ThreatMapBackground() {
     };
     
     setCanvasSize();
-    window.addEventListener("resize", () => {
+    const handleResize = () => {
       setCanvasSize();
       initParticles(); // Reinitialize to spread them out
-    });
+      if (reduced) animate();
+    };
+    window.addEventListener("resize", handleResize);
 
     // Track mouse
     const handleMouseMove = (e: MouseEvent) => {
@@ -126,14 +129,14 @@ export function ThreatMapBackground() {
       });
       drawLines();
       
-      animationFrameId = requestAnimationFrame(animate);
+      if (!reduced) animationFrameId = requestAnimationFrame(animate);
     };
 
     initParticles();
     animate();
 
     return () => {
-      window.removeEventListener("resize", setCanvasSize);
+      window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(animationFrameId);
     };

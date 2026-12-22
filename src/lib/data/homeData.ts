@@ -8,6 +8,7 @@ export const links = {
   vetoCode: "https://github.com/mithilkg10/VETO",
   abhedyaCode: "https://github.com/mithilkg10/Multi-Agent-AI-Cyber-Defense-Framework",
   carbonDemo: "https://carbon-ex-platform.vercel.app/login",
+  carbonCode: "https://github.com/mithilkg10/CARBON-EX-PLATFORM",
 };
 
 /** Ids of nodes in the system map that light up while a skill is being read. */
@@ -118,18 +119,3 @@ export const vyomrixViews = [
   { id: "coverage", label: "ATT&CK coverage", src: "/showcase/vyomrix-attack-coverage.webp", note: "Coverage worked out from the rule tags, with the gaps left visible." },
   { id: "detections", label: "Detections", src: "/showcase/vyomrix-detections.webp", note: "39 Sigma rules, each with its hits, alerts and precision." },
 ];
-
-/** The "Phishing to ransomware staging" scenario, from VYOMRIX frontend/src/lib/engine/scenarios.ts */
-export const attackSteps = [
-  { at: 2, label: "Invoice lure opened", technique: "T1566.001", host: "win-endpoint-01" },
-  { at: 6, label: "Macro runs encoded PowerShell", technique: "T1059.001", host: "win-endpoint-01" },
-  { at: 10, label: "Stager calls back", technique: "T1071.001", host: "win-endpoint-01" },
-  { at: 16, label: "LSASS memory dumped", technique: "T1003.001", host: "win-endpoint-01" },
-  { at: 22, label: "Domain mapped", technique: "T1087.002", host: "win-endpoint-01" },
-  { at: 30, label: "PsExec to file server", technique: "T1021.002", host: "fs-lab-01" },
-  { at: 38, label: "Defender switched off", technique: "T1562.001", host: "fs-lab-01" },
-  { at: 44, label: "Shadow copies deleted", technique: "T1490", host: "fs-lab-01" },
-  { at: 50, label: "Security log cleared", technique: "T1070.001", host: "fs-lab-01" },
-];
-/** Disabling CORP\svc_backup makes this step fail, so nothing after it runs. */
-export const stoppedAt = 5;

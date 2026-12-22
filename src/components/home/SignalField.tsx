@@ -44,7 +44,7 @@ varying float vHot, vAlpha;
 void main(){
   float d = length(gl_PointCoord - .5);
   float s = smoothstep(.5, .28, d);
-  gl_FragColor = vec4(mix(vec3(.80,.94,.92), vec3(1.,.42,.29), vHot), 1.) * s * vAlpha;
+  gl_FragColor = vec4(mix(vec3(.56,.86,.93), vec3(.94,.71,.36), vHot), 1.) * s * vAlpha;
 }`;
 
 /**
