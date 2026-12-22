@@ -6,6 +6,7 @@ import { AttackModel } from "./models/AttackModel";
 import { LedgerModel } from "./models/LedgerModel";
 import { NetworkModel } from "./models/NetworkModel";
 import { VetoModel } from "./models/VetoModel";
+import { Rise, Scramble } from "./Scramble";
 import { Screens } from "./Screens";
 import { ChainStage, FraudStage, HiveStage, NetworkStage, SocStage } from "./three/stages";
 
@@ -24,13 +25,13 @@ function Intro({ name, lead, text, actions }: { name: string; lead: string; text
   return (
     <div className="hx-band hx-intro">
       <div>
-        <h3>{name}</h3>
+        <h3><Scramble text={name} speed={12} /></h3>
         <p className="lead">{lead}</p>
       </div>
-      <div>
+      <Rise>
         <p>{text}</p>
         <div className="hx-actions">{actions}</div>
-      </div>
+      </Rise>
     </div>
   );
 }
@@ -39,7 +40,7 @@ export function Showcase() {
   return (
     <section id="projects" className="hx-projects">
       <header className="hx-head hx-band">
-        <h2>What I have built</h2>
+        <h2><Scramble text="What I have built" /></h2>
         <p>Five projects. Each one opens with a 3D model of how it works, then shows what it does.</p>
       </header>
 
@@ -91,7 +92,7 @@ export function Showcase() {
       <article className="hx-project hx-side hx-band" id="abhedya">
         <HiveStage />
         <div>
-          <h3>ABHEDYA</h3>
+          <h3><Scramble text="ABHEDYA" speed={12} /></h3>
           <p className="lead">Multi-agent AI defence research.</p>
           <p>Three models score packet telemetry together. A suspect is led to a decoy service that records what they try. It is a research prototype with a documented threat model.</p>
           <p>Accepted for oral presentation at ICIICE 2026 and as a book chapter, both as first author.</p>
@@ -107,7 +108,7 @@ export function Showcase() {
       <article className="hx-project hx-side flip hx-band" id="carbonex">
         <ChainStage />
         <div>
-          <h3>CarbonEx</h3>
+          <h3><Scramble text="CarbonEx" speed={12} /></h3>
           <p className="lead">A carbon credit exchange with a tamper-evident ledger.</p>
           <p>Companies trade credits and report emissions, and a regulator watches the market. Each trade is checked, then sealed together with the hash of the one before it. A prototype on demo data.</p>
           <div className="hx-actions">

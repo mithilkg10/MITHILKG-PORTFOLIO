@@ -16,6 +16,9 @@ export class Engine {
   private yaw = 0; private pitch = 0; private vyaw = 0; private vpitch = 0;
   private t = 0; private width = 1; private height = 1; private ratio: number;
   private slow = 0;
+  private look = { x: 0, y: 0 };
+  /** Where the pointer is on the page, from -1 to 1. The model eases towards it. */
+  readonly aim = { x: 0, y: 0 };
 
   constructor(canvas: HTMLCanvasElement, readonly model: Model) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -33,7 +36,7 @@ export class Engine {
     rim.position.set(-7, 3, -6);
     this.scene.add(key, rim, model.root);
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.42, 0.5);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), model.view.bloom ?? 0.55, 0.42, model.view.bloom ? 0.82 : 0.5);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
@@ -54,14 +57,15 @@ export class Engine {
   turn(x: number, y: number) { this.vyaw = x; this.vpitch = y; this.yaw += x; this.pitch = Math.max(-0.5, Math.min(0.6, this.pitch + y)); }
 
   /** Draws one frame and reports whether a drag is still coasting. */
-  draw(f: Omit<Frame, "t" | "px">, real: number) {
+  draw(f: Omit<Frame, "t" | "px" | "look">, real: number) {
     this.t += f.dt;
     this.yaw += this.vyaw; this.pitch = Math.max(-0.5, Math.min(0.6, this.pitch + this.vpitch));
     this.vyaw *= 0.92; this.vpitch *= 0.9;
     // Ease a turned model back towards its composed view.
     this.pitch *= 0.995;
     const { dist, y = 0, tilt = 0, yaw = 0, aspect, sway = 0.22 } = this.model.view;
-    this.model.tick({ ...f, t: this.t, px: Math.min(this.width, this.height) * this.ratio });
+    this.look.x += (this.aim.x - this.look.x) * 0.05; this.look.y += (this.aim.y - this.look.y) * 0.05;
+    this.model.tick({ ...f, look: this.look, t: this.t, px: Math.min(this.width, this.height) * this.ratio });
     const a = yaw + this.yaw + Math.sin(this.t * 0.16) * sway, b = tilt + this.pitch;
     const d = dist * Math.max(1, aspect / this.camera.aspect);
     this.camera.position.set(Math.sin(a) * Math.cos(b) * d, y + Math.sin(b) * d, Math.cos(a) * Math.cos(b) * d);

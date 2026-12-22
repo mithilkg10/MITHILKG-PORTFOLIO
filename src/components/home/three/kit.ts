@@ -7,15 +7,15 @@ export const HOT = new THREE.Color("#efb45c");
 export const WHITE = new THREE.Color("#ffffff");
 export const STEEL = new THREE.Color("#1a2733");
 
-export type Tone = "ice" | "hot" | "plain";
+export type Tone = "ice" | "hot" | "plain" | "tag";
 export type Label = { text: string; at: THREE.Vector3; tone?: Tone; small?: boolean; show?: boolean };
-/** t: seconds since start. step and p: which part of the story is playing and how far through it is (0 to 1). px: height of the picture in real pixels. */
-export type Frame = { t: number; dt: number; step: number; p: number; px: number };
+/** t: seconds since start. step and p: which part of the story is playing and how far through it is (0 to 1). px: height of the picture in real pixels. look: where the pointer is, from -1 to 1. */
+export type Frame = { t: number; dt: number; step: number; p: number; px: number; look: { x: number; y: number } };
 export type Model = {
   root: THREE.Group;
   labels: Label[];
-  /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. */
-  view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number };
+  /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. bloom: how far bright parts glow. */
+  view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number; bloom?: number };
   tick(f: Frame): void;
 };
 export type Build = () => Model;

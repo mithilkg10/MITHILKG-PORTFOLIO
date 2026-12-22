@@ -1,30 +1,33 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { personal } from "@/lib/data/resume";
 import { links } from "@/lib/data/homeData";
+import { Picture } from "./Picture";
+import { Scramble, Typed } from "./Scramble";
 import { Stage } from "./three/Stage";
 
-const load = () => import("./three/hypercube").then((m) => m.default);
-const dimensions = [3, 4, 5, 6, 7, 8].map((n) => ({ title: `${n}D`, text: `${2 ** n} nodes, ${(n * 2 ** (n - 1)).toLocaleString("en-GB")} links`, seconds: n === 8 ? 30 : n === 3 ? 1.4 : 2.2 }));
+const lion = () => import("./three/lion").then((m) => m.default);
+const acts = [{ title: "Draw", text: "", seconds: 3.8 }, { title: "Watch", text: "", seconds: 60 }];
+const work = ["I write detections.", "I investigate alerts.", "I design secure networks.", "I stop payment fraud.", "I build the security tools."];
 
 export function Hero() {
+  const [first, ...rest] = personal.name.split(" ");
   return (
     <section className="hx-hero" id="top">
-      <Stage className="hero" load={load} steps={dimensions} still={5} rail="compact"
-        describe="A glowing cube that unfolds from three dimensions to eight. Its 256 corners act as a network: an intrusion spreads along the links in amber, then containment follows it in blue." />
-      <h1>{personal.name}</h1>
-      <div className="hx-claim">
-        <p>I build detections, then investigate what they catch.</p>
-        <p className="sub">Cybersecurity engineer. MSc Cyber Security Engineering at the University of Warwick, former ISRO LEOS intern, based in the UK.</p>
+      <Stage className="hero" load={lion} steps={acts} still={1} loopFrom={1} rail="none"
+        describe="The face of a lion made of glowing lines joined by dots. Its mane runs from blue to gold and its amber eyes follow the pointer." />
+      <div className="hx-lede">
+        <h1 aria-label={personal.name}><Scramble text={first} speed={6} /><br /><Scramble text={rest.join(" ")} speed={6} delay={350} /></h1>
+        <Typed words={work} />
+        <div className="hx-who">
+          <Picture src="/pictures/mithil" widths={[320, 640]} sizes="132px" width={640} height={800} alt={personal.name} eager />
+          <p>Cybersecurity engineer. MSc Cyber Security Engineering at the University of Warwick, former ISRO LEOS intern, based in the UK.</p>
+        </div>
         <div className="hx-actions">
           <Link className="primary" href="#projects">See the projects</Link>
           <a href={links.vyomrixDemo} target="_blank" rel="noopener noreferrer">Open the live SOC demo</a>
         </div>
-      </div>
-      <div className="hx-face">
-        <Image src="/profile.png" alt={personal.name} fill priority quality={92} sizes="(max-width: 820px) 60vw, 320px" />
       </div>
     </section>
   );

@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { certifications, education, publications } from "@/lib/data/resume";
 import { experience } from "@/lib/data/portfolioOverrides";
+import { Picture } from "./Picture";
+import { Scramble } from "./Scramble";
+
+/** /certificates/some_name.jpg is shown from /pictures/cert-some-name. */
+const pictureOf = (url: string) => `/pictures/cert-${url.split("/").pop()!.split(".")[0].replaceAll("_", "-")}`;
 
 export function Record() {
   const isro = experience[0];
@@ -8,7 +13,7 @@ export function Record() {
     <section className="hx-record">
       <div className="hx-band hx-recordgrid">
         <div id="experience">
-          <h2>Experience and study</h2>
+          <h2><Scramble text="Experience and study" /></h2>
           <article>
             <time>2026 – 2027</time>
             <h3>University of Warwick</h3>
@@ -27,7 +32,7 @@ export function Record() {
           </article>
         </div>
         <div id="research">
-          <h2>Research</h2>
+          <h2><Scramble text="Research" /></h2>
           {publications.map((p) => (
             <article key={p.id}>
               <time>{p.focus}</time>
@@ -39,11 +44,14 @@ export function Record() {
         </div>
       </div>
       <div id="certifications" className="hx-band hx-certs">
-        <h2>Certificates</h2>
+        <h2><Scramble text="Certificates" /></h2>
         <ul>
-          {certifications.map((c) => (
+          {[...certifications].sort((a, b) => Number(b.url.startsWith("/")) - Number(a.url.startsWith("/"))).map((c) => (
             <li key={c.id}>
-              <a href={c.url} target="_blank" rel="noopener noreferrer"><b>{c.title}</b><span>{c.issuer}, {c.year}</span></a>
+              <a href={c.url} target="_blank" rel="noopener noreferrer">
+                {c.url.startsWith("/") && <Picture src={pictureOf(c.url)} widths={[480, 960]} sizes="(max-width: 560px) 92vw, 300px" width={1300} height={940} alt="" />}
+                <b>{c.title}</b><span>{c.issuer}, {c.year}</span>
+              </a>
             </li>
           ))}
         </ul>

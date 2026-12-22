@@ -1,5 +1,6 @@
 "use client";
 
+import { attacks, score } from "@/lib/data/networkAttacks";
 import { Stage } from "./Stage";
 
 const soc = () => import("./soc").then((m) => m.default);
@@ -9,7 +10,7 @@ const hive = () => import("./honeycomb").then((m) => m.default);
 const chain = () => import("./chain").then((m) => m.default);
 
 export const SocStage = () => (
-  <Stage load={soc} still={2} describe="Four glass floors. Events rise from the hosts, pass 39 rule tiles, and the hostile ones gather into one incident. A response ring then drops and seals the two compromised hosts."
+  <Stage load={soc} still={2} describe="Three rising plates. An attacker takes over two of eleven hosts. Events from every host pass 39 rule keys, the hostile ones light up and join into one incident beside an analyst, and the response seals both hosts."
     steps={[
       { title: "Collect", text: "Windows, Linux, web and DNS events arrive from 11 hosts.", seconds: 5 },
       { title: "Detect", text: "39 rules test every event. The hostile ones light up.", seconds: 6 },
@@ -19,20 +20,15 @@ export const SocStage = () => (
 );
 
 export const NetworkStage = () => (
-  <Stage load={network} still={1} className="tall" describe="A small city of four routers and nine zones. Traffic flows along the links, and an amber shield rises over the router that refuses a connection."
-    steps={[
-      { title: "Development opens the web server", text: "Allowed. Every department may use the shared servers.", seconds: 6 },
-      { title: "Finance tries to reach QA", text: "Blocked at R-BUSINESS by its access list.", seconds: 6 },
-      { title: "Training lab tries the file server", text: "Blocked at R-SERVICES. The lab is kept apart.", seconds: 6 },
-      { title: "The RADIUS server stops", text: "Routers fall back to local logins, so IT keeps control.", seconds: 6 },
-    ]} />
+  <Stage load={network} still={1} className="tall" rail="attacks" steps={attacks.map((a) => ({ title: a.title, text: a.text, seconds: 7.5, score: score(a) }))}
+    describe="The MedTechnX network as floating plates: the outside world, the core firewall, and three branches with departments, servers and a training lab. An attack runs along a thick amber path, takes over what the access rules let it reach, and breaks against the firewall that stops it." />
 );
 
 export const FraudStage = () => (
-  <Stage load={fraud} still={2} describe="Payments stream through a ring of 35 bars, one for each scoring rule. Risky payments are pulled into orbit inside the ring and held until a person decides."
+  <Stage load={fraud} still={2} describe="Payments leave customers' phones and pass a circle of 35 bars, one for each scoring rule. Risky ones are led to an investigator's desk and held there. The rest reach the bank."
     steps={[
       { title: "Payments arrive", text: "Most are ordinary and should not be slowed down.", seconds: 5 },
-      { title: "35 rules look", text: "Longer bars carry more weight. Blue ones build trust.", seconds: 6 },
+      { title: "35 rules look", text: "Taller bars carry more weight. Blue ones build trust.", seconds: 6 },
       { title: "Risk is held", text: "Suspicious payments stop before the money leaves.", seconds: 6 },
       { title: "A person decides", text: "Genuine ones are released. Fraud is refused.", seconds: 6 },
     ]} />

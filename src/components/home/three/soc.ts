@@ -1,103 +1,94 @@
 import * as THREE from "three";
-import { DEEP, Dots, HOT, ICE, WHITE, clamp, edges, glass, metal, mix, random, span, v, type Label, type Model } from "./kit";
+import { Dots, HOT, ICE, clamp, edges, metal, mix, random, span, v, type Label, type Model } from "./kit";
+import { Cable, Trail, cable, desk, plate, router, server, threat } from "./iso";
 
-const Y = [-2.1, -0.7, 0.75, 2.2];
-const W = 5.4, D = 3.6;
+const HOSTS = -1.75, RULES = -0.2, CASE = 1.45;
 
-/** VYOMRIX in four floors: events rise from 11 hosts, 39 rule tiles test them, matches merge into one incident, and a response goes back down. */
+/** VYOMRIX as three rising plates: events leave 11 hosts, 39 rule keys test them, matches become one incident, and the response goes back down. */
 export default function soc(): Model {
-  const root = new THREE.Group();
-  const rnd = random(11);
-  const plate = new THREE.BoxGeometry(W, 0.07, D);
-  Y.forEach((y) => {
-    const m = new THREE.Mesh(plate, glass(DEEP, 0.2)), e = edges(plate, ICE, 0.55);
-    m.position.y = e.position.y = y;
-    root.add(m, e);
-  });
+  const root = new THREE.Group(), rnd = random(11);
+  root.add(plate(5, 4.6, -4.1, HOSTS, 0.7, ICE).group, plate(5.2, 3.6, 1.1, RULES, 0, 0x7fb4ff).group, plate(3.3, 3, 5.4, CASE, -0.7, 0x8ff0df).group);
 
-  // Floor 1: eleven hosts.
+  // Eleven hosts: four servers at the back, seven desks in front.
   const hosts = Array.from({ length: 11 }, (_, i) => {
-    const c = i % 4, r = Math.floor(i / 4), h = 0.24 + rnd() * 0.34;
-    const mat = metal(0x203443, ICE, 0.12);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.46, h, 0.46), mat);
-    m.position.set(-1.95 + c * 1.3 + (r === 2 ? 0.65 : 0), Y[0] + h / 2 + 0.05, -1.15 + r * 1.15);
-    const e = edges(m.geometry, ICE, 0.5);
-    e.position.copy(m.position);
-    root.add(m, e);
-    return { at: m.position.clone().setY(Y[0] + h + 0.1), mat, edge: e.material as THREE.LineBasicMaterial };
+    const d = i < 4 ? server(-5.6 + i * 1, HOSTS, -0.75, 0.9) : i < 8 ? desk(-5.6 + (i - 4) * 1.02, HOSTS, 1, 0.92) : desk(-5.1 + (i - 8) * 1.02, HOSTS, 2.2, 0.92);
+    root.add(d.group);
+    return { d, at: d.group.position.clone().setY(HOSTS + (i < 4 ? 1 : 0.4)) };
   });
-  const bad = [hosts[5], hosts[6]];
+  const bad = [8, 5];
+  const foe = threat(-7.6, HOSTS + 0.75, 3.1, 0.85);
+  root.add(foe);
+  const entry = new Trail([foe.position.clone(), hosts[8].at.clone().setY(HOSTS + 0.28)]), hop = new Trail([hosts[8].at.clone().setY(HOSTS + 0.28), hosts[5].at.clone().setY(HOSTS + 0.28)]);
 
-  // Floor 2: 39 rule tiles, 13 by 3.
-  const tiles = Array.from({ length: 39 }, (_, i) => {
-    const mat = metal(0x14303c, ICE, 0.1);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.09, 0.82), mat);
-    m.position.set((i % 13 - 6) * 0.39, Y[1] + 0.09, (Math.floor(i / 13) - 1) * 1.05);
+  // 39 rule keys, 13 by 3.
+  const keys = Array.from({ length: 39 }, (_, i) => {
+    const mat = metal(0x2c4058, ICE, 0.05), m = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.16, 0.78), mat);
+    mat.metalness = 0.1;
+    m.position.set(1.1 + (i % 13 - 6) * 0.375, RULES + 0.1, (Math.floor(i / 13) - 1) * 1.02);
     root.add(m);
     return { m, mat, hot: [17, 19, 21, 6, 32, 8, 30, 20].includes(i) };
   });
-  const hotTiles = tiles.filter((x) => x.hot);
+  const hotKeys = keys.filter((x) => x.hot);
 
-  // Floor 3: the incident.
-  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 0), metal(0x3a2a10, HOT, 0.42));
-  core.position.set(0, Y[2] + 0.62, 0);
-  const cage = edges(new THREE.IcosahedronGeometry(0.68, 0), HOT, 0.8);
+  // The incident, and the analyst who owns it.
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46, 0), metal(0x6b4317, HOT, 0.45));
+  core.position.set(5.2, CASE + 0.95, -1.1);
+  const cage = edges(new THREE.IcosahedronGeometry(0.72, 0), HOT, 0.9);
   cage.position.copy(core.position);
-  root.add(core, cage);
+  const analyst = desk(5.5, CASE, 0.25, 1.3), hub = router(4.3, CASE, 0.2, 0.62);
+  root.add(core, cage, analyst.group, hub.group, entry.mesh, hop.mesh);
 
-  // Floor 4: response, and the ring it sends down.
-  const switchgear = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 12, 64), metal(0x1f4b57, ICE, 0.5));
-  switchgear.rotation.x = Math.PI / 2;
-  switchgear.position.y = Y[3] + 0.28;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 8, 96), new THREE.MeshBasicMaterial({ color: ICE, transparent: true }));
-  ring.rotation.x = Math.PI / 2;
-  const domes = bad.map((h) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 16), glass(ICE, 0.22));
-    m.position.copy(h.at).setY(Y[0] + 0.25);
-    root.add(m);
-    return m;
+  // The way back: one line per compromised host, then a ring that seals it.
+  const from = v(4.3, CASE + 0.2, 0.2);
+  const orders = bad.map((i) => new Trail([from, v(1.4, CASE + 0.5, 2.6), hosts[i].at.clone().setY(HOSTS + 0.3)], ICE, 0.05));
+  const seals = bad.map((i) => {
+    const g = new THREE.Group();
+    [0.1, 0.32, 0.54].forEach((y) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.028, 8, 64), new THREE.MeshBasicMaterial({ color: ICE })); m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m); });
+    g.position.copy(hosts[i].d.group.position);
+    root.add(g);
+    return g;
   });
-  root.add(switchgear, ring);
+  orders.forEach((o) => { o.mesh.material.color.set(0x4fb8c9); root.add(o.mesh); });
+  const cables = [new Cable(cable(v(-1.6, HOSTS, 0.2), v(-1.5, RULES, 0.2))), new Cable(cable(v(3.7, RULES, -0.4), v(3.76, CASE, -0.5)))];
+  cables.forEach((c) => root.add(c.mesh));
 
-  const n = 420, beads = new Dots(n, 0.13), seeds = Array.from({ length: n }, (_, i) => ({ from: hosts[i % 11], phase: rnd(), jx: (rnd() - 0.5) * 0.5, jz: (rnd() - 0.5) * 0.5, evil: i % 11 === 5 || i % 11 === 6, tile: hotTiles[i % hotTiles.length].m.position }));
+  const n = 330, beads = new Dots(n, 0.12);
+  const seeds = Array.from({ length: n }, (_, i) => ({ h: i % 11, phase: rnd(), evil: bad.includes(i % 11), key: (bad.includes(i % 11) ? hotKeys[i % hotKeys.length] : keys[Math.floor(rnd() * 39)]).m.position }));
   root.add(beads.points);
   const q = v(0, 0, 0);
   const labels: Label[] = [
-    { text: "Hosts and sensors", at: v(-W / 2 - 1.15, Y[0], D / 2), tone: "ice" },
-    { text: "39 Sigma rules", at: v(-W / 2 - 1.15, Y[1], D / 2), tone: "ice" },
-    { text: "One incident", at: v(-W / 2 - 1.15, Y[2], D / 2), tone: "ice" },
-    { text: "Response", at: v(-W / 2 - 1.15, Y[3], D / 2), tone: "ice" },
+    { text: "Attacker", at: v(-7.6, HOSTS + 1.55, 3.1), tone: "tag", small: true },
+    { text: "11 hosts", at: v(-6.1, HOSTS, 3.35) }, { text: "39 Sigma rules", at: v(1.1, RULES, 2.3) },
+    { text: "One incident", at: v(5.2, CASE + 2, -1.1), tone: "hot" }, { text: "Analyst", at: v(6.5, CASE + 0.1, 1.05) },
   ];
 
   return {
     root, labels,
-    view: { dist: 14.4, y: 0.1, tilt: 0.36, yaw: 0.62, aspect: 1.62 },
+    view: { dist: 17.6, y: -0.05, tilt: 0.56, yaw: 0.26, aspect: 2.1, sway: 0.1, bloom: 0.34 },
     tick({ t, step, p }) {
       const detect = step > 1 ? 1 : step === 1 ? span(p, 0.05, 0.4) : 0;
-      const joined = step > 2 ? 1 : step === 2 ? span(p, 0.05, 0.6) : 0;
-      const sent = step === 3 ? span(p, 0.08, 0.5) : 0, safe = step === 3 ? span(p, 0.42, 0.62) : 0;
+      const joined = step > 2 ? 1 : step === 2 ? span(p, 0.05, 0.55) : 0;
+      const order = step === 3 ? span(p, 0.05, 0.42) : 0, safe = step === 3 ? span(p, 0.4, 0.56) : 0;
+      foe.rotation.y = t * 0.5;
+      entry.grow(step > 0 ? 1 : span(p, 0.15, 0.6), 1 - safe);
+      hop.grow(step > 0 ? 1 : span(p, 0.55, 0.9), 1 - safe);
+      cables.forEach((c) => c.run(t));
       seeds.forEach((s, i) => {
-        const u = (s.phase + t * 0.13) % 1, o = s.from.at;
-        if (!s.evil) {
-          const k = Math.min(1, u * 1.25);
-          q.set(o.x + s.jx * k * 1.6, mix(o.y, Y[1] - 0.06, k), o.z + s.jz * k * 1.6);
-          beads.set(i, q, ICE, 0.75 * clamp(u * 8) * clamp((0.8 - u) * 6));
-          return;
-        }
-        // Hostile events pass through the rule that catches them and gather on the incident.
-        const a = clamp(u / 0.4), b = clamp((u - 0.4) / 0.6);
-        q.set(mix(o.x, s.tile.x, a), mix(o.y, Y[1] + 0.12, a), mix(o.z, s.tile.z, a));
-        if (b > 0) q.lerp(core.position, b * b);
-        const alive = (b > 0 ? joined || detect * clamp(1 - b * 3) : 1) * (1 - safe);
-        beads.set(i, q, HOT, 1.5 * alive * clamp(u * 8));
+        const u = (s.phase + t * 0.14) % 1, o = hosts[s.h].at, a = clamp(u / (s.evil ? 0.5 : 0.85)), b = s.evil ? clamp((u - 0.5) / 0.5) : 0;
+        q.set(mix(o.x, s.key.x, a), mix(o.y, RULES + 0.24, a) + Math.sin(a * Math.PI) * 1.25, mix(o.z, s.key.z, a));
+        if (b > 0) { q.lerpVectors(s.key, core.position, b); q.y += Math.sin(b * Math.PI) * 0.9; }
+        const hot = s.evil && (step > 0 || p > 0.6) && !safe;
+        const alive = b > 0 ? joined * (1 - safe) : 1;
+        beads.set(i, q, hot ? HOT : ICE, (hot ? 1.5 : 0.85) * alive * clamp(u * 9) * (s.evil ? 1 : clamp((0.9 - u) * 8)));
       });
       beads.done();
-      tiles.forEach((x, i) => {
-        const pulse = x.hot ? detect * (0.75 + 0.25 * Math.sin(t * 5 + i)) * (1 - safe * 0.7) : 0;
-        const scan = Math.max(0, 1 - Math.abs(((t * 0.35 + 0.1) % 1.3) * 13 - (i % 13)) * 0.5) * 0.5;
-        x.mat.emissive.copy(ICE).lerp(HOT, pulse > 0.05 ? 1 : 0);
-        x.mat.emissiveIntensity = 0.08 + scan * 0.6 + pulse * 0.5;
-        x.m.position.y = Y[1] + 0.09 + pulse * 0.16;
+      keys.forEach((x, i) => {
+        const pulse = x.hot ? detect * (0.8 + 0.2 * Math.sin(t * 5 + i)) * (1 - safe * 0.7) : 0;
+        const scan = Math.max(0, 1 - Math.abs(((t * 0.35 + 0.1) % 1.3) * 13 - (i % 13)) * 0.5);
+        x.mat.color.set(0x2c4058).lerp(HOT, pulse * 0.85);
+        x.mat.emissive.copy(pulse > 0.05 ? HOT : ICE);
+        x.mat.emissiveIntensity = 0.04 + scan * 0.35 + pulse * 0.3;
+        x.m.position.y = RULES + 0.1 + pulse * 0.2 + scan * 0.05;
       });
       const s = Math.max(0.001, joined) * (1 - safe * 0.35);
       core.scale.setScalar(s);
@@ -106,19 +97,17 @@ export default function soc(): Model {
       cage.rotation.set(-t * 0.2, t * 0.3, 0);
       const c = core.material as THREE.MeshStandardMaterial;
       c.emissive.copy(HOT).lerp(ICE, safe);
+      c.color.set(0x6b4317).lerp(ICE, safe * 0.5);
       (cage.material as THREE.LineBasicMaterial).color.copy(HOT).lerp(ICE, safe);
-      switchgear.rotation.z = t;
-      (switchgear.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35 + (step === 3 ? 1.1 : 0);
-      ring.visible = sent > 0 && sent < 1;
-      ring.position.y = mix(Y[3] + 0.28, Y[0] + 0.1, sent);
-      ring.scale.setScalar(mix(0.62, 2, sent));
+      labels[3].show = joined > 0.5;
+      analyst.state(0, joined);
+      hub.state(0, order);
+      orders.forEach((o) => o.grow(order, 1 - span(p, 0.7, 0.85)));
+      const owned = [step > 0 ? 1 : span(p, 0.5, 0.65), step > 0 ? 1 : span(p, 0.85, 0.97)];
       bad.forEach((h, i) => {
-        const compromised = 1 - safe;
-        h.mat.emissive.copy(ICE).lerp(HOT, compromised);
-        h.mat.emissiveIntensity = 0.3 + compromised * 0.25;
-        h.edge.color.copy(ICE).lerp(HOT, compromised);
-        domes[i].scale.setScalar(Math.max(0.001, safe));
-        (domes[i].material as THREE.MeshStandardMaterial).color.copy(ICE).lerp(WHITE, 0.2);
+        hosts[h].d.state(owned[i] * (1 - safe), safe);
+        seals[i].scale.setScalar(Math.max(0.001, safe));
+        seals[i].rotation.y = t;
       });
     },
   };

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Build, Label } from "./kit";
 
-export type Step = { title: string; text: string; seconds?: number };
+export type Step = { title: string; text: string; seconds?: number; score?: { reached: number; stopped: number } };
 const HOLD = 5;
 
 /**
@@ -20,12 +20,13 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
   /** After the last step the story returns here. */
   loopFrom?: number;
   className?: string;
-  rail?: "story" | "none" | "compact";
+  /** story: numbered steps. attacks: buttons that launch one, with its result. */
+  rail?: "story" | "attacks" | "none";
 }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
-  const clock = useRef({ step: start, at: 0, playing: true, dirty: true });
+  const clock = useRef({ step: start, at: 0, playing: true });
   const wake = useRef<() => void>(() => {});
   const [step, setStep] = useState(start);
   const [playing, setPlaying] = useState(true);
@@ -46,7 +47,6 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
 
       const nodes = engine.model.labels.map((l: Label) => {
         const n = document.createElement("span");
-        n.className = `${l.tone ?? "plain"}${l.small ? " small" : ""}`;
         n.textContent = l.text;
         tags.append(n);
         return n;
@@ -69,9 +69,9 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
         engine.model.labels.forEach((l, i) => {
           const s = engine.project(l.at);
           nodes[i].style.transform = `translate(-50%,-50%) translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
+          nodes[i].className = `${l.tone ?? "plain"}${l.small ? " small" : ""}`;
           nodes[i].style.opacity = l.show === false ? "0" : "1";
         });
-        c.dirty = false;
         if (seen && (c.playing || moving)) frame = requestAnimationFrame(draw);
         else last = 0;
       };
@@ -85,6 +85,7 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
       let grab: { x: number; y: number } | null = null;
       const down = (e: PointerEvent) => { grab = { x: e.clientX, y: e.clientY }; host.classList.add("held"); };
       const move = (e: PointerEvent) => {
+        if (e.pointerType === "mouse") { engine.aim.x = e.clientX / window.innerWidth * 2 - 1; engine.aim.y = 1 - e.clientY / window.innerHeight * 2; }
         if (!grab) return;
         engine.turn((e.clientX - grab.x) * 0.006, e.pointerType === "touch" ? 0 : (e.clientY - grab.y) * 0.004);
         grab = { x: e.clientX, y: e.clientY };
@@ -139,19 +140,31 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
         <div ref={labels} className="hx-tags" aria-hidden="true" />
       </div>
       {ready === "none" && <p className="hx-fallback">This browser cannot draw the 3D model. The steps below tell the same story.</p>}
-      {rail === "none" ? pause : (
-        <div className={`hx-rail ${rail}`}>
+      {rail === "attacks" && (
+        <div className="hx-launch">
+          <div role="group" aria-label="Launch an attack">
+            <span>Launch an attack</span>
+            {steps.map((s, i) => <button key={s.title} type="button" aria-pressed={i === step} onClick={() => go(i)}>{s.title}</button>)}
+          </div>
+          <div className="result">
+            {pause}
+            <p aria-live={playing ? "off" : "polite"}><b className="hot">Reached {steps[step].score?.reached}</b> <b className="ice">Stopped {steps[step].score?.stopped}</b><br />{steps[step].text}</p>
+          </div>
+        </div>
+      )}
+      {rail === "none" && pause}
+      {rail === "story" && (
+        <div className="hx-rail story">
           {pause}
           <ol>
             {steps.map((s, i) => (
               <li key={s.title}>
                 <button type="button" aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
-                  <b>{s.title}</b>{rail === "story" && <span>{s.text}</span>}
+                  <b>{s.title}</b><span>{s.text}</span>
                 </button>
               </li>
             ))}
           </ol>
-          {rail === "compact" && <p aria-hidden="true">{steps[step].text}</p>}
         </div>
       )}
     </div>

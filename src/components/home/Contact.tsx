@@ -1,10 +1,11 @@
 import { personal } from "@/lib/data/resume";
+import { Scramble } from "./Scramble";
 
 export function Contact() {
   return (
     <footer id="contact" className="hx-contact">
       <div className="hx-band">
-        <h2>Hiring for security operations or detection engineering?</h2>
+        <h2><Scramble text="Hiring for security operations or detection engineering?" /></h2>
         <a className="mail" href={`mailto:${personal.email}`}>{personal.email}</a>
         <p>I am open to security engineering, SOC, detection and incident response roles in the UK and India.</p>
         <nav aria-label="Profiles">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { cases, techniques } from "@/app/lab/data";
 import { links } from "@/lib/data/homeData";
+import { Scramble } from "./Scramble";
 
 export function LabCases() {
   const [index, setIndex] = useState(0);
@@ -13,7 +14,7 @@ export function LabCases() {
     <section id="lab" className="hx-lab">
       <div className="hx-band">
         <header className="hx-head">
-          <h2>Six investigations from my own lab</h2>
+          <h2><Scramble text="Six investigations from my own lab" /></h2>
           <p>An isolated Kali and Windows range. I ran the behaviour, kept the evidence and wrote up what it does and does not prove.</p>
         </header>
         <div className="hx-case">
