@@ -113,9 +113,32 @@ export const logRows = [
   { event: "PowerShell 4104", what: "Transfer script", rule: "91819", kind: "context only" },
 ];
 
-export const vyomrixViews = [
-  { id: "incident", label: "Incident", src: "/showcase/vyomrix-incident.webp", note: "Alerts grouped into one incident with its attack path, timeline and containment actions." },
-  { id: "overview", label: "Overview", src: "/showcase/vyomrix-overview.webp", note: "Live radar, event volume, and time to detect and contain." },
-  { id: "coverage", label: "ATT&CK coverage", src: "/showcase/vyomrix-attack-coverage.webp", note: "Coverage worked out from the rule tags, with the gaps left visible." },
-  { id: "detections", label: "Detections", src: "/showcase/vyomrix-detections.webp", note: "39 Sigma rules, each with its hits, alerts and precision." },
+export interface Screen { label: string; src: string; note: string }
+
+/** Real screens of each platform, captured at twice normal resolution on its own demo data. */
+export const vyomrixScreens: Screen[] = [
+  { label: "Incident", src: "/showcase/vyomrix-incident.webp", note: "15 alerts become one incident, with its attack path, timeline and containment actions." },
+  { label: "Process tree", src: "/showcase/vyomrix-process-tree.webp", note: "Word starts PowerShell, PowerShell starts the rest. The hidden command is decoded in place." },
+  { label: "ATT&CK coverage", src: "/showcase/vyomrix-attack-coverage.webp", note: "33 of 49 tracked techniques have a detection. The gaps stay visible." },
+  { label: "Threat hunting", src: "/showcase/vyomrix-hunting.webp", note: "Search every event with a query language, or start from a saved hunt." },
+  { label: "Web firewall", src: "/showcase/vyomrix-firewall.webp", note: "Each request is scored and blocked at five points. Any request can be tested by hand." },
+  { label: "SSH honeypot", src: "/showcase/vyomrix-honeypot.webp", note: "A decoy server records what an attacker types after getting in." },
+];
+
+export const vetoScreens: Screen[] = [
+  { label: "Case", src: "/showcase/veto-case.webp", note: "Every point of the score is explained, and a person makes the decision." },
+  { label: "Mule network", src: "/showcase/veto-mule-network.webp", note: "Accounts that collect money from many people stand out as hubs." },
+  { label: "Rules studio", src: "/showcase/veto-rules.webp", note: "Change a threshold and see the effect on fraud caught and customers disturbed before publishing." },
+  { label: "Customer app", src: "/showcase/veto-customer.webp", note: "Send a payment as the customer and see what the bank decides." },
+  { label: "Command centre", src: "/showcase/veto-command.webp", note: "Live payments, money on hold and how quickly cases are decided." },
+  { label: "Fairness", src: "/showcase/veto-fairness.webp", note: "Checks whether any age group, region or length of custom is interrupted more often." },
+];
+
+export const carbonScreens: Screen[] = [
+  { label: "Audit log", src: "/showcase/carbon-ledger.webp", note: "The ledger is recomputed with SHA-256 on every load." },
+  { label: "Dashboard", src: "/showcase/carbon-dashboard.webp", note: "Price, credits held and market volume for a company." },
+  { label: "Carbon passport", src: "/showcase/carbon-passport.webp", note: "Emissions, credits and the shortfall in one record." },
+  { label: "Regulator", src: "/showcase/carbon-regulator.webp", note: "Compliance by industry, open reviews and alerts." },
+  { label: "Emissions", src: "/showcase/carbon-emissions.webp", note: "Scope 1, 2 and 3 reports by month." },
+  { label: "Trading", src: "/showcase/carbon-trading.webp", note: "Buy, list and track credits with a demo balance." },
 ];

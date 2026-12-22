@@ -4,40 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { logRows, skills, type SkillId } from "@/lib/data/homeData";
 import { cases } from "@/app/lab/data";
 import { SystemMap } from "./SystemMap";
+import { Stage } from "./three/Stage";
 
-/** Replays the logic of Wazuh rule 100201: five failed logons, one account, five minutes. */
-function LogonTrigger() {
-  const [count, setCount] = useState(0);
-  const fired = count >= 5;
-  return (
-    <div className="hx-trigger">
-      <div className="hx-slots" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => <i key={i} className={i < count ? (fired ? "hot" : "in") : ""} />)}
-      </div>
-      <p role="status">
-        {fired
-          ? <><b>Rule 100201 fired.</b> Level 10, mapped to T1110 Brute Force.</>
-          : <><b>{count} of 5</b> failed logons for one account in five minutes.</>}
-      </p>
-      <button type="button" onClick={() => setCount(fired ? 0 : count + 1)}>
-        {fired ? "Reset" : "Fail a logon"}
-      </button>
-    </div>
-  );
-}
+const rules = () => import("./three/rules").then((m) => m.default);
 
 function Exhibit({ id }: { id: SkillId }) {
   switch (id) {
     case "detection":
       return (
-        <>
-          <pre tabIndex={0} aria-label="Wazuh rule 100201">{`<rule id="100201" level="10"
-      frequency="5" timeframe="300">
-  <if_matched_sid>60122</if_matched_sid>
-  <same_field>win.eventdata.targetUserName</same_field>
-</rule>`}</pre>
-          <LogonTrigger />
-        </>
+        <Stage className="mini" load={rules} rail="none" steps={[{ title: "Rules", text: "", seconds: 60 }]}
+          describe="Ten pillars, one for each Sigma rule. Events fall onto the seven that matched recorded evidence and light them. The three that never triggered stay dark." />
       );
     case "siem":
       return (

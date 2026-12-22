@@ -1,0 +1,64 @@
+/* 3D stages and their story controls. */
+.hx-stage{position:relative}
+.hx-project>.hx-stage{width:min(1480px,100%);margin-inline:auto;margin-top:clamp(8px,2vw,24px)}
+.hx-scene{position:relative;height:clamp(440px,48vw,680px);cursor:grab;touch-action:pan-y;user-select:none;overflow:hidden;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 9%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 9%,#000 90%,transparent);mask-composite:intersect}
+.hx-scene.held{cursor:grabbing}
+.hx-scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.1s ease-out}
+.hx-scene[data-state=on] canvas{opacity:1}
+.hx-scene[data-state=none]{display:none}
+.hx-fallback{padding:24px;color:var(--soft)}
+.hx-tags{position:absolute;inset:0;pointer-events:none}
+.hx-tags span{position:absolute;left:0;top:0;white-space:nowrap;font-size:.9375rem;font-weight:680;line-height:1.2;color:var(--text);text-shadow:0 0 6px #000,0 0 12px #000,0 1px 2px #000;transition:opacity .3s,color .3s}
+.hx-tags .small{font-size:.8125rem;font-weight:600}
+.hx-tags .ice{color:var(--ice)}
+.hx-tags .hot{color:var(--hot)}
+.hx-pause{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #465463;background:#020408b3;flex:none}
+.hx-pause:hover{border-color:var(--ice)}
+.hx-pause svg{width:16px;height:16px;fill:var(--text)}
+.hx-rail{display:flex;gap:24px;align-items:flex-start}
+.hx-project>.hx-stage .hx-rail{width:min(1240px,100% - clamp(32px,8vw,112px));margin-inline:auto}
+.hx-rail ol{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:0 20px}
+.hx-rail li button{position:relative;width:100%;height:100%;text-align:left;padding:16px 0 8px;display:grid;gap:5px;align-content:start}
+.hx-rail li button::before,.hx-rail li button::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--line);border-radius:2px}
+.hx-rail li button:hover::before{background:#465463}
+.hx-rail li [aria-current]::after{background:var(--ice);transform-origin:0;animation:hx-fill .25s}
+@keyframes hx-fill{from{transform:scaleX(0)}}
+.hx-rail b{font-size:1.125rem;line-height:1.25;color:var(--soft);transition:color .2s}
+.hx-rail span{font-size:.9375rem;line-height:1.4;color:#828e9b}
+.hx-rail [aria-current] b{color:var(--text)}
+.hx-rail [aria-current] span{color:var(--soft)}
+.hx-stage.tall .hx-scene{height:clamp(460px,54vw,760px)}
+.hx-stage.square .hx-scene{height:clamp(400px,44vw,600px)}
+.hx-project>.hx-stage.square .hx-rail{gap:16px;width:100%}
+.hx-stage.square .hx-rail ol{gap:0 12px}
+.hx-stage.square .hx-rail b{font-size:1rem}
+.hx-stage.square .hx-rail span{font-size:.875rem}
+.hx-stage.mini{margin-top:18px}
+.hx-stage.mini .hx-scene{height:420px}
+.hx-stage.mini .hx-pause{position:absolute;right:0;bottom:0}
+.hx-stage.hero{position:absolute;z-index:-1;top:clamp(90px,11vw,150px);bottom:0;left:max(20vw,(100% - 1240px)/2 + 190px);right:max(20vw,(100% - 1240px)/2 + 210px)}
+.hx-stage.hero .hx-scene{height:calc(100% - 66px)}
+.hx-rail.compact{position:absolute;left:0;right:0;bottom:14px;justify-content:center;align-items:center;gap:14px}
+.hx-rail.compact{flex-wrap:wrap}
+.hx-rail.compact p{min-width:170px;color:var(--soft);font-size:.9375rem}
+.hx-rail.compact ol{flex:none;display:flex;gap:4px}
+.hx-rail.compact li button{min-width:44px;height:44px;padding:0;place-items:center;align-content:center}
+.hx-rail.compact li button::before,.hx-rail.compact li button::after{top:auto;bottom:4px;left:8px;width:calc(100% - 16px)}
+.hx-rail.compact b{font-size:.9375rem}
+@media(max-width:1100px){
+  .hx-stage.hero{position:relative;inset:auto;z-index:0;margin-inline:-4vw}
+  .hx-stage.hero .hx-scene{height:clamp(330px,88vw,600px)}
+  .hx-rail.compact{position:static}
+}
+@media(max-width:820px){
+  .hx-stage.square .hx-scene{height:clamp(340px,96vw,600px)}
+  .hx-rail.story ol,.hx-stage.square .hx-rail ol{grid-template-columns:1fr 1fr;gap:8px 16px}
+  .hx-stage .hx-scene,.hx-stage.tall .hx-scene{height:clamp(300px,84vw,600px)}
+  .hx-tags span{font-size:.8125rem}
+  .hx-tags .small{font-size:.75rem}
+}
+@media(max-width:560px){
+  .hx-stage.tall .hx-tags .small.plain{display:none}
+  .hx-stage .hx-rail.story{gap:14px}
+}

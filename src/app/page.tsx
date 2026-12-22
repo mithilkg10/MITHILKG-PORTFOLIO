@@ -1,5 +1,6 @@
 import "@/components/home/home.css";
 import "@/components/home/models/models.css";
+import "@/components/home/three/stage.css";
 import { ThreatMapBackground } from "@/components/ui/ThreatMapBackground";
 import { Nav } from "@/components/home/Nav";
 import { Hero } from "@/components/home/Hero";
