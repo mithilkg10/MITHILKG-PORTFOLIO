@@ -1,10 +1,7 @@
 import * as THREE from "three";
-import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { Dots, HOT, ICE, WHITE, clamp, mix, random, span, v, type Model } from "./kit";
+import { Strokes, smooth, triangulate, type P } from "./strokes";
 
-type P = [number, number];
 const NIGHT = new THREE.Color("#030a10");
 const GOLD = new THREE.Color("#ffb347");
 const HONEY = new THREE.Color("#ffca7a");
@@ -56,57 +53,6 @@ function depth(x: number, y: number) {
   return 0.62 * Math.max(0, 1 - (a / 1.25) ** 2 - (y / 2) ** 2)
     + 0.44 * bump(a, y, 0, -0.76, 0.52, 0.38) + 0.38 * bump(a, y, 0, -0.28, 0.27, 0.42) + 0.12 * bump(a, y, 0.27, -0.88, 0.2, 0.2)
     + 0.16 * bump(a, y, 0.52, 0.31, 0.3, 0.13) - 0.18 * bump(a, y, 0.49, 0.03, 0.2, 0.11) + 0.1 * bump(a, y, 0, -1.34, 0.3, 0.2) - 0.1 * bump(a, y, 0, 0.7, 0.12, 0.3);
-}
-
-/** Delaunay triangulation by insertion. A few hundred points take a few milliseconds. */
-function triangulate(p: P[]) {
-  const far: P[] = [[-50, -40], [50, -40], [0, 60]], all = [...p, ...far], n = p.length;
-  const circle = (a: number, b: number, c: number) => {
-    const [ax, ay] = all[a], [bx, by] = all[b], [cx, cy] = all[c];
-    const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by)), A = ax * ax + ay * ay, B = bx * bx + by * by, C = cx * cx + cy * cy;
-    const x = (A * (by - cy) + B * (cy - ay) + C * (ay - by)) / d, y = (A * (cx - bx) + B * (ax - cx) + C * (bx - ax)) / d;
-    return { t: [a, b, c] as [number, number, number], x, y, r: (ax - x) ** 2 + (ay - y) ** 2 };
-  };
-  let tris = [circle(n, n + 1, n + 2)];
-  for (let i = 0; i < n; i++) {
-    const rim = new Map<string, [number, number]>(), [x, y] = p[i];
-    tris = tris.filter((t) => {
-      if ((x - t.x) ** 2 + (y - t.y) ** 2 >= t.r) return true;
-      ([[0, 1], [1, 2], [2, 0]] as const).forEach(([a, b]) => {
-        const e: [number, number] = [t.t[a], t.t[b]], key = [...e].sort((m, k) => m - k).join();
-        if (rim.has(key)) rim.delete(key); else rim.set(key, e);
-      });
-      return false;
-    });
-    rim.forEach(([a, b]) => tris.push(circle(a, b, i)));
-  }
-  return tris.map((t) => t.t).filter((t) => t.every((i) => i < n));
-}
-
-const smooth = (pts: THREE.Vector3[], per = 4) => pts.length < 3 ? pts : new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints((pts.length - 1) * per);
-
-/** Glowing strokes of any width, revealed in the order they were added. */
-class Strokes {
-  private at: number[] = []; private col: number[] = []; private key: number[] = [];
-  add(pts: THREE.Vector3[], color: (u: number) => THREE.Color, k: (u: number) => number, order: number) {
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const u = i / (pts.length - 1), w = (i + 1) / (pts.length - 1), a = pts[i], b = pts[i + 1];
-      this.at.push(a.x, a.y, a.z, b.x, b.y, b.z);
-      [u, w].forEach((q) => { const c = color(q), f = k(q); this.col.push(c.r * f, c.g * f, c.b * f); });
-      this.key.push(order + u * 0.5);
-    }
-  }
-  build(width: number, opacity = 1) {
-    const order = this.key.map((_, i) => i).sort((a, b) => this.key[a] - this.key[b]);
-    const pick = (src: number[]) => new Float32Array(order.flatMap((i) => src.slice(i * 6, i * 6 + 6)));
-    const g = new LineSegmentsGeometry();
-    g.setPositions(pick(this.at));
-    g.setColors(pick(this.col));
-    const m = new LineSegments2(g, new LineMaterial({ linewidth: width, worldUnits: true, vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.frustumCulled = false;
-    const total = order.length;
-    return { mesh: m, show: (u: number) => { g.instanceCount = Math.round(total * clamp(u)); m.visible = u > 0; } };
-  }
 }
 
 /** A lion's face made of glowing lines and joined dots. It draws itself, then breathes, blinks and looks at the visitor. */
@@ -278,7 +224,7 @@ export default function lion(): Model {
 
   return {
     root, labels: [],
-    view: { dist: 10.4, y: -0.22, tilt: 0.02, yaw: -0.2, aspect: 0.98, sway: 0.13 },
+    view: { dist: 9.4, y: -0.3, tilt: 0.02, yaw: 0.04, aspect: 1.02, sway: 0.05, edge: 0.03 },
     tick({ t, step, p, look }) {
       // Step 0 draws the lion once: loose dots gather, then the lines run between them.
       const d = step > 0 ? 1 : p, gather = span(d, 0, 0.42), ink = span(d, 0.22, 1);
@@ -308,7 +254,7 @@ export default function lion(): Model {
         e.children[2].position.x = e.children[1].position.x = look.x * 0.018;
         (e.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>).material.color.copy(GOLD).multiplyScalar(0.62 + 0.1 * Math.sin(t * 1.3));
       });
-      head.rotation.set(-look.y * 0.12 + Math.sin(t * 0.7) * 0.012, look.x * 0.26, 0);
+      head.rotation.set(-look.y * 0.12 + Math.sin(t * 0.7) * 0.012, look.x * 0.12, 0);
       head.scale.setScalar(1 + 0.008 * Math.sin(t * 1.1));
     },
   };

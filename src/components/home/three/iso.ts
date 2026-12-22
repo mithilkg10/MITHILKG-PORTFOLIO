@@ -162,3 +162,14 @@ export class Trail {
     this.mesh.material.emissiveIntensity = 0.75 * k;
   }
 }
+
+/** A company site: a hall with a saw-tooth roof, lit windows and a chimney. */
+export function factory(x: number, y: number, z: number, s = 1) {
+  const d = new Device(x, y, z), w = 1.05 * s, h = 0.46 * s, t = 0.66 * s;
+  d.add(box(w, h, t), BODY, [0, h / 2, 0]);
+  const tooth = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(w / 3, 0), new THREE.Vector2(0, 0.24 * s)]);
+  for (let i = 0; i < 3; i++) d.add(new THREE.ExtrudeGeometry(tooth, { depth: t, bevelEnabled: false }), TOP, [-w / 2 + i * w / 3, h, -t / 2]);
+  d.add(new THREE.CylinderGeometry(0.07 * s, 0.09 * s, 0.95 * s, 16), TOP, [w * 0.36, h + 0.42 * s, -t * 0.22]);
+  for (let i = 0; i < 4; i++) d.add(box(0.15 * s, 0.13 * s, 0.02), 0x1d5a55, [(i - 1.5) * 0.24 * s, h * 0.5, t / 2 + 0.01], MINT, 0.7);
+  return d;
+}

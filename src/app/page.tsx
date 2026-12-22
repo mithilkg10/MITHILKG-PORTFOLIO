@@ -2,6 +2,7 @@ import "@/components/home/home.css";
 import "@/components/home/models/models.css";
 import "@/components/home/three/stage.css";
 import { ThreatMapBackground } from "@/components/ui/ThreatMapBackground";
+import { themeScript } from "@/components/home/theme";
 import { Nav } from "@/components/home/Nav";
 import { Hero } from "@/components/home/Hero";
 import { Skills } from "@/components/home/Skills";
@@ -13,7 +14,8 @@ import { Contact } from "@/components/home/Contact";
 export default function Home() {
   return (
     <div className="hx">
-      <ThreatMapBackground />
+      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      <ThreatMapBackground themed />
       <a className="hx-skip" href="#skills">Skip to skills</a>
       <Nav />
       <main>

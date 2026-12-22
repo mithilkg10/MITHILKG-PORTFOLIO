@@ -17,7 +17,7 @@ export default function fraud(): Model {
   const analyst = desk(2.2, Y - 1.15, 3.5, 1.4);
   root.add(analyst.group);
 
-  // One standing bar for each rule. Its height is the rule's weight; blue bars lower the score.
+  // One standing bar for each rule. Its height is the rule's weight; the cool ones lower the score.
   const gate = v(0, Y + 0.5, -0.5), top = Math.max(...weights.map(Math.abs));
   const bars = weights.map((w, i) => {
     const a = i / weights.length * Math.PI * 2, h = 0.16 + Math.abs(w) / top * 0.86, tone = w > 0 ? HOT : ICE;

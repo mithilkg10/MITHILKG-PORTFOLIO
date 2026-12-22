@@ -89,35 +89,30 @@ export function Showcase() {
         </div>
       </article>
 
-      <article className="hx-project hx-side hx-band" id="abhedya">
-        <HiveStage />
-        <div>
-          <h3><Scramble text="ABHEDYA" speed={12} /></h3>
-          <p className="lead">Multi-agent AI defence research.</p>
-          <p>Three models score packet telemetry together. A suspect is led to a decoy service that records what they try. It is a research prototype with a documented threat model.</p>
-          <p>Accepted for oral presentation at ICIICE 2026 and as a book chapter, both as first author.</p>
-          <div className="hx-actions">
+      <article className="hx-project" id="abhedya">
+        <Intro name="ABHEDYA" lead="Multi-agent AI defence research."
+          text="Three models score packet telemetry together. A suspect is led to a decoy service that records what they try. It is a research prototype with a documented threat model."
+          actions={<>
             <a className="primary" href="/research/abhedya_book_chapter.pdf" {...out}>Read the chapter</a>
             <Link href="/projects/honeybee-distributed-ai-defense">Case study</Link>
             <a href={links.abhedyaCode} {...out}>Source code</a>
-          </div>
-        </div>
-        <TryIt label="Set the scores and see where traffic goes"><AbhedyaModel /></TryIt>
+          </>} />
+        <HiveStage />
+        <Facts of={[["3", "models that share one score"], ["0.65", "default limit before traffic is redirected"], ["2", "first-author acceptances: an ICIICE 2026 talk and a book chapter"]]} />
+        <div className="hx-band"><TryIt label="Set the scores and see where traffic goes"><AbhedyaModel /></TryIt></div>
       </article>
 
-      <article className="hx-project hx-side flip hx-band" id="carbonex">
-        <ChainStage />
-        <div>
-          <h3><Scramble text="CarbonEx" speed={12} /></h3>
-          <p className="lead">A carbon credit exchange with a tamper-evident ledger.</p>
-          <p>Companies trade credits and report emissions, and a regulator watches the market. Each trade is checked, then sealed together with the hash of the one before it. A prototype on demo data.</p>
-          <div className="hx-actions">
+      <article className="hx-project" id="carbonex">
+        <Intro name="CarbonEx" lead="A carbon credit exchange with a tamper-evident ledger."
+          text="Companies trade credits and report emissions, and a regulator watches the market. Each trade is checked, then sealed together with the hash of the one before it. A prototype on demo data."
+          actions={<>
             <a className="primary" href={links.carbonDemo} {...out}>Open the demo</a>
             <Link href="/projects/carbon-credit-exchange">Case study</Link>
             <a href={links.carbonCode} {...out}>Source code</a>
-          </div>
-        </div>
-        <div className="wide">
+          </>} />
+        <ChainStage />
+        <Facts of={[["6", "checks before a trade is recorded"], ["SHA-256", "hash that ties each trade to the last"], ["2", "roles: company and regulator"]]} />
+        <div className="hx-band">
           <Screens of={carbonScreens} name="CarbonEx" />
           <TryIt label="Try to tamper with the ledger"><LedgerModel /></TryIt>
         </div>

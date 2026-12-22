@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { onTheme } from "../theme";
 import type { Build, Label } from "./kit";
 
 export type Step = { title: string; text: string; seconds?: number; score?: { reached: number; stopped: number } };
@@ -81,6 +82,7 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
       size.observe(host);
       const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake.current(); });
       view.observe(host);
+      const repaint = onTheme(() => wake.current());
 
       let grab: { x: number; y: number } | null = null;
       const down = (e: PointerEvent) => { grab = { x: e.clientX, y: e.clientY }; host.classList.add("held"); };
@@ -104,6 +106,7 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
         cancelAnimationFrame(frame);
         size.disconnect();
         view.disconnect();
+        repaint();
         host.removeEventListener("pointerdown", down);
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);

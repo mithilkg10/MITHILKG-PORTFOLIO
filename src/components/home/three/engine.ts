@@ -2,9 +2,30 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { themeMix } from "../theme";
 import { BG, type Frame, type Model } from "./kit";
+
+/**
+ * The models are painted once, in blue and amber. For the red theme this last pass repaints the finished picture:
+ * bright blue and grey become warm white, dark blue becomes deep red, and amber becomes full red.
+ */
+const theme = {
+  uniforms: { tDiffuse: { value: null }, mixed: { value: 0 } },
+  vertexShader: "varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float mixed; varying vec2 at;
+    void main() {
+      vec4 c = texture2D(tDiffuse, at);
+      float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), lean = (c.b - c.r) / max(hi, 0.002);
+      vec3 cool = mix(vec3(hi, hi * 0.16, hi * 0.18), vec3(hi * 1.09, hi * 0.93, hi * 0.9), smoothstep(0.42, 0.92, hi));
+      vec3 warm = vec3(hi * 1.08, mix(lo, c.g, 0.12) * 0.75, lo * 0.72);
+      vec3 red = mix(cool, warm, smoothstep(0.02, 0.4, -lean));
+      gl_FragColor = vec4(mix(c.rgb, red, mixed), c.a);
+    }`,
+};
 
 export class Engine {
   private renderer: THREE.WebGLRenderer;
@@ -12,6 +33,7 @@ export class Engine {
   private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
+  private grade = new ShaderPass(theme);
   private env: THREE.Texture;
   private yaw = 0; private pitch = 0; private vyaw = 0; private vpitch = 0;
   private t = 0; private width = 1; private height = 1; private ratio: number;
@@ -40,6 +62,7 @@ export class Engine {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
+    this.composer.addPass(this.grade);
   }
 
   resize(w: number, h: number) {
@@ -51,6 +74,9 @@ export class Engine {
     this.composer.setPixelRatio(this.ratio);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
+    // A model that lives on the left edge shows only what stands to the right of its centre line.
+    const { edge } = this.model.view;
+    if (edge !== undefined) this.camera.setViewOffset(w, h, w / 2 - h * edge, 0, w, h);
     this.camera.updateProjectionMatrix();
   }
 
@@ -70,6 +96,8 @@ export class Engine {
     const d = dist * Math.max(1, aspect / this.camera.aspect);
     this.camera.position.set(Math.sin(a) * Math.cos(b) * d, y + Math.sin(b) * d, Math.cos(a) * Math.cos(b) * d);
     this.camera.lookAt(0, y, 0);
+    this.grade.uniforms.mixed.value = themeMix();
+    this.grade.enabled = themeMix() > 0;
     this.composer.render();
     // Slower devices get fewer pixels before they get fewer frames.
     this.slow = real > 0.03 ? this.slow + 1 : Math.max(0, this.slow - 1);
@@ -90,6 +118,7 @@ export class Engine {
     });
     this.env.dispose();
     this.bloom.dispose();
+    this.grade.dispose();
     this.composer.dispose();
     this.renderer.dispose();
   }
