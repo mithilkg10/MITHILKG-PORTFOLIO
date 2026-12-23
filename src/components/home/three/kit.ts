@@ -8,7 +8,11 @@ export const WHITE = new THREE.Color("#ffffff");
 export const STEEL = new THREE.Color("#1a2733");
 
 export type Tone = "ice" | "hot" | "plain" | "tag";
-export type Label = { text: string; at: THREE.Vector3; tone?: Tone; small?: boolean; show?: boolean };
+export type Label = { text: string; at: THREE.Vector3; tone?: Tone; small?: boolean; show?: boolean;
+  /** A numbered heading for one part of the drawing, with a line on what it does. It stands out during the steps in when. */
+  part?: number; note?: string; when?: number[] };
+/** What the camera should frame: the middle of it, then its width and height. */
+export type Focus = [x: number, y: number, z: number, width: number, height: number];
 /** t: seconds since start. step and p: which part of the story is playing and how far through it is (0 to 1). px: height of the picture in real pixels. look: where the pointer is, from -1 to 1. */
 export type Frame = { t: number; dt: number; step: number; p: number; px: number; look: { x: number; y: number } };
 export type Model = {
@@ -16,6 +20,8 @@ export type Model = {
   labels: Label[];
   /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. bloom: how far bright parts glow. */
   view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number; bloom?: number };
+  /** The part being explained right now. The camera moves in on it; null shows everything. */
+  focus?(step: number, p: number): Focus | null;
   tick(f: Frame): void;
 };
 export type Build = () => Model;

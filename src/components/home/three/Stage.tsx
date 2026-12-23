@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { onTheme } from "../theme";
 import type { Build, Label } from "./kit";
 
-export type Step = { title: string; text: string; seconds?: number; score?: { reached: number; stopped: number } };
+export type Step = { title: string; text: string; seconds?: number; score?: { reached: number; stopped: number };
+  /** What is happening within the step. Each part starts at its share of the step's time. */
+  phases?: { from: number; title: string; text: string }[] };
 const HOLD = 5;
 
 /**
@@ -30,6 +32,7 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
   const clock = useRef({ step: start, at: 0, playing: true });
   const wake = useRef<() => void>(() => {});
   const [step, setStep] = useState(start);
+  const [phase, setPhase] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [ready, setReady] = useState<"wait" | "on" | "none">("wait");
 
@@ -48,11 +51,14 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
 
       const nodes = engine.model.labels.map((l: Label) => {
         const n = document.createElement("span");
-        n.textContent = l.text;
+        if (l.part) {
+          const [i, b, s] = ["i", "b", "small"].map((x) => n.appendChild(document.createElement(x)));
+          i.textContent = String(l.part); b.textContent = l.text; s.textContent = l.note ?? "";
+        } else n.textContent = l.text;
         tags.append(n);
         return n;
       });
-      let frame = 0, last = 0, seen = false, shown = -1;
+      let frame = 0, last = 0, seen = false, shown = -1, stage = 0;
       const draw = (now: number) => {
         frame = 0;
         const c = clock.current;
@@ -65,13 +71,19 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
         if (c.step !== shown) { shown = c.step; setStep(c.step); }
         // A paused story sits near the end of its step, where the outcome is visible.
         const p = c.playing || !reduced.matches ? c.at / (steps[c.step].seconds ?? HOLD) : 0.8;
-        host.style.setProperty("--p", String(p));
-        const moving = engine.draw({ dt: c.playing ? dt : 0, step: c.step, p }, dt);
+        host.parentElement!.style.setProperty("--p", p.toFixed(3));
+        const ph = steps[c.step].phases?.filter((x) => p >= x.from).length ?? 0;
+        if (ph !== stage) { stage = ph; setPhase(Math.max(0, ph - 1)); }
+        const moving = engine.draw({ dt: c.playing ? dt : 0, step: c.step, p }, dt, reduced.matches);
+        host.classList.toggle("near", engine.near > 0.9);
         engine.model.labels.forEach((l, i) => {
-          const s = engine.project(l.at);
+          const s = engine.project(l.at), on = !!l.part && (!l.when || l.when.includes(c.step));
+          const x = Math.min(Math.max(s.x, 124), host.clientWidth - 124), y = Math.min(Math.max(s.y, 30), host.clientHeight - 34), off = Math.abs(x - s.x) > 60 || y !== s.y;
+          // The heading of the part being explained always stays in view.
+          if (on) { s.x = x; s.y = y; }
           nodes[i].style.transform = `translate(-50%,-50%) translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
-          nodes[i].className = `${l.tone ?? "plain"}${l.small ? " small" : ""}`;
-          nodes[i].style.opacity = l.show === false ? "0" : "1";
+          nodes[i].className = `${l.tone ?? "plain"}${l.small ? " small" : ""}${l.part ? " part" : ""}${on ? " on" : ""}`;
+          nodes[i].style.opacity = l.show === false || (l.part && !on && off) ? "0" : "1";
         });
         if (seen && (c.playing || moving)) frame = requestAnimationFrame(draw);
         else last = 0;
@@ -136,40 +148,41 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
     </button>
   );
 
+  const now = steps[step].phases?.[phase] ?? steps[step], score = steps[step].score;
+  const caption = (
+    <div className="hx-now" aria-live={playing ? "off" : "polite"}>
+      <b>{rail === "story" && <i>{step + 1}</i>}{now.title}</b><p>{now.text}</p>
+    </div>
+  );
+
   return (
     <div className={`hx-stage ${className} ${playing ? "" : "paused"}`}>
-      <div ref={box} className="hx-scene" data-state={ready} role="img" aria-label={describe}>
-        <canvas ref={canvas} aria-hidden="true" />
-        <div ref={labels} className="hx-tags" aria-hidden="true" />
-      </div>
-      {ready === "none" && <p className="hx-fallback">This browser cannot draw the 3D model. The steps below tell the same story.</p>}
       {rail === "attacks" && (
         <div className="hx-launch">
           <div role="group" aria-label="Launch an attack">
-            <span>Launch an attack</span>
             {steps.map((s, i) => <button key={s.title} type="button" aria-pressed={i === step} onClick={() => go(i)}>{s.title}</button>)}
           </div>
-          <div className="result">
-            {pause}
-            <p aria-live={playing ? "off" : "polite"}><b className="hot">Reached {steps[step].score?.reached}</b> <b className="ice">Stopped {steps[step].score?.stopped}</b><br />{steps[step].text}</p>
-          </div>
+          <p>{pause}<b className="hot">Reached {score?.reached}</b> <b className="ice">Stopped {score?.stopped}</b></p>
+          {caption}
         </div>
       )}
-      {rail === "none" && pause}
       {rail === "story" && (
         <div className="hx-rail story">
           {pause}
           <ol>
             {steps.map((s, i) => (
-              <li key={s.title}>
-                <button type="button" aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
-                  <b>{s.title}</b><span>{s.text}</span>
-                </button>
-              </li>
+              <li key={s.title}><button type="button" className={i < step ? "past" : undefined} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>{s.title}</button></li>
             ))}
           </ol>
+          {caption}
         </div>
       )}
+      <div ref={box} className="hx-scene" data-state={ready} role="img" aria-label={describe}>
+        <canvas ref={canvas} aria-hidden="true" />
+        <div ref={labels} className="hx-tags" aria-hidden="true" />
+      </div>
+      {ready === "none" && <p className="hx-fallback">This browser cannot draw the 3D model. The steps above tell the same story.</p>}
+      {rail === "none" && pause}
     </div>
   );
 }

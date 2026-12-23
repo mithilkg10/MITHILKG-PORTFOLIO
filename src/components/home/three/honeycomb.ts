@@ -76,20 +76,22 @@ export default function honeycomb(): Model {
   root.add(lure.mesh, strike.mesh, notes.mesh);
   const exit = cable(crown, v(5.1, LOG + 0.7, -1.5), 0.7);
 
-  const n = 260, beads = new Dots(n, 0.13), seeds = Array.from({ length: n }, (_, i) => ({ d: i % 4, lane: i % 3, o: rnd(), evil: i % 5 === 0, j: v(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.12) }));
+  const n = 150, beads = new Dots(n, 0.18), seeds = Array.from({ length: n }, (_, i) => ({ d: i % 4, lane: i % 3, o: rnd(), evil: i % 5 === 0, j: v(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.12) }));
   root.add(beads.points);
   const q = v(0, 0, 0);
   const labels: Label[] = [
-    { text: "Attacker", at: v(-6.9, NET + 1.45, 1.75), tone: "tag", small: true }, { text: "Packet capture", at: v(-4.35, NET - 0.05, 1.05), small: true },
+    { text: "Attacker", at: v(-6.9, NET + 1.45, 1.75), tone: "tag", small: true }, { text: "Network", note: "Every packet is captured", part: 1, when: [0], at: v(-5.7, NET, 2.7) },
     { text: "Kafka stream", at: v(-4.35, NET + 3, 0.1) },
     ...votes.map((x, i): Label => ({ text: `${x.name} ${x.weight * 100}%`, at: spots[i].clone().add(v(0, 0, 0.95)), small: true })),
     { text: "Limit 0.65", at: v(3.25, BRAIN + 0.05 + LIMIT * TALL, heart.z), small: true }, { text: "Score 0.82", at: v(heart.x, BRAIN + TALL + 0.42, heart.z), tone: "hot" },
-    { text: "Honeypot", at: v(3.95, TRAP, 4.15), tone: "hot" }, { text: "Dashboard", at: v(5.2, LOG, -0.05) },
+    { text: "Honeypot", note: "A decoy that traps the attacker", part: 3, when: [2, 3], at: v(5.3, TRAP, 4.2), tone: "hot" }, { text: "Dashboard", note: "Shows what was recorded", part: 4, when: [3], at: v(5.5, LOG, -0.1) },
+    { text: "AI scoring", note: "Three models fill one score", part: 2, when: [1], at: v(0, BRAIN, 2.35) },
   ];
 
   return {
     root, labels,
-    view: { dist: 18.6, y: -0.9, tilt: 0.56, yaw: 0.2, aspect: 1.95, sway: 0.1, bloom: 0.3 },
+    view: { dist: 18.6, y: -0.9, tilt: 0.56, yaw: 0.2, aspect: 1.95, sway: 0.04, bloom: 0.3 },
+    focus: (step) => step === 0 ? [-4.3, -0.3, 0.6, 6.8, 5.6] : step === 1 ? [0.2, 0.5, 0.5, 6.6, 5.4] : step === 2 ? [4, -0.4, 1.4, 7, 6.8] : [5.4, -0.4, 1, 5.6, 7],
     tick({ t, step, p }) {
       const seenIt = step > 0 ? 1 : span(p, 0.1, 0.6), full = (i: number) => (step > 1 ? 1 : step === 1 ? span(p, 0.08 + i * 0.2, 0.28 + i * 0.2) : 0);
       const over = step > 1 ? 1 : step === 1 ? span(p, 0.62, 0.72) : 0, led = step > 2 ? 1 : step === 2 ? span(p, 0.05, 0.5) : 0, shut = step > 2 ? 1 : step === 2 ? span(p, 0.45, 0.7) : 0;

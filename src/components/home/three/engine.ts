@@ -39,6 +39,9 @@ export class Engine {
   private t = 0; private width = 1; private height = 1; private ratio: number;
   private slow = 0;
   private look = { x: 0, y: 0 };
+  private at = new THREE.Vector3(); private dist = 0;
+  /** How far the camera has moved in on one part, from 0 (everything) to 1. */
+  near = 0;
   /** Where the pointer is on the page, from -1 to 1. The model eases towards it. */
   readonly aim = { x: 0, y: 0 };
 
@@ -80,7 +83,7 @@ export class Engine {
   turn(x: number, y: number) { this.vyaw = x; this.vpitch = y; this.yaw += x; this.pitch = Math.max(-0.5, Math.min(0.6, this.pitch + y)); }
 
   /** Draws one frame and reports whether a drag is still coasting. */
-  draw(f: Omit<Frame, "t" | "px" | "look">, real: number) {
+  draw(f: Omit<Frame, "t" | "px" | "look">, real: number, still = false) {
     this.t += f.dt;
     this.yaw += this.vyaw; this.pitch = Math.max(-0.5, Math.min(0.6, this.pitch + this.vpitch));
     this.vyaw *= 0.92; this.vpitch *= 0.9;
@@ -90,16 +93,23 @@ export class Engine {
     this.look.x += (this.aim.x - this.look.x) * 0.05; this.look.y += (this.aim.y - this.look.y) * 0.05;
     this.model.tick({ ...f, look: this.look, t: this.t, px: Math.min(this.width, this.height) * this.ratio });
     const a = yaw + this.yaw + Math.sin(this.t * 0.16) * sway, b = tilt + this.pitch;
-    const d = dist * Math.max(1, aspect / this.camera.aspect);
-    this.camera.position.set(Math.sin(a) * Math.cos(b) * d, y + Math.sin(b) * d, Math.cos(a) * Math.cos(b) * d);
-    this.camera.lookAt(0, y, 0);
+    // Frame the part being explained. Wide screens keep its surroundings in view, narrow ones move right in.
+    const whole = dist * Math.max(1, aspect / this.camera.aspect), focus = this.model.focus?.(f.step, f.p), k = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const wide = this.camera.aspect > 1.25, part = focus ? Math.min(whole, Math.max(focus[3] / this.camera.aspect, focus[4]) / k * 1.08) : whole, goal = wide ? Math.max(part, whole * 0.72) : part;
+    const to = focus ? new THREE.Vector3(focus[0], focus[1], focus[2]).lerp(new THREE.Vector3(0, y, 0), wide ? 0.3 : 0) : new THREE.Vector3(0, y, 0), move = still || !this.dist ? 1 : 1 - Math.exp(-real * 2.6);
+    this.at.lerp(to, move);
+    this.dist += (goal - this.dist) * move;
+    this.near = Math.min(1, Math.max(0, (1 - this.dist / whole) * 4));
+    const d = this.dist;
+    this.camera.position.set(this.at.x + Math.sin(a) * Math.cos(b) * d, this.at.y + Math.sin(b) * d, this.at.z + Math.cos(a) * Math.cos(b) * d);
+    this.camera.lookAt(this.at);
     this.grade.uniforms.mixed.value = themeMix();
     this.grade.enabled = themeMix() > 0;
     this.composer.render();
     // Slower devices get fewer pixels before they get fewer frames.
     this.slow = real > 0.03 ? this.slow + 1 : Math.max(0, this.slow - 1);
     if (this.slow > 25 && this.ratio > 0.8) { this.ratio *= 0.75; this.slow = 0; this.resize(this.width, this.height); }
-    return Math.abs(this.vyaw) + Math.abs(this.vpitch) > 0.0004;
+    return Math.abs(this.vyaw) + Math.abs(this.vpitch) > 0.0004 || Math.abs(goal - d) > 0.02 || this.at.distanceTo(to) > 0.02;
   }
 
   project(p: THREE.Vector3) {

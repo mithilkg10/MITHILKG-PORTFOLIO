@@ -43,7 +43,7 @@ export default function skull(): Model {
   head.position.set(0, 0.28, 0.35);
   const on = (x: number, y: number, lift = 0) => v(x, y, depth(x, y) + lift);
   const light = v(-0.4, 0.65, 0.65).normalize();
-  const joints: { at: THREE.Vector3; jaw: boolean }[] = [], fades: THREE.Material[] = [], parts: { show: (u: number) => void }[] = [];
+  const joints: { at: THREE.Vector3 }[] = [], fades: THREE.Material[] = [], parts: { show: (u: number) => void }[] = [];
   const place = (to: THREE.Object3D, s: Strokes, width: number) => { const b = s.build(width); to.add(b.mesh); parts.push(b); };
   const solid = (to: THREE.Object3D, pos: number[], tint: number[]) => {
     const g = new THREE.BufferGeometry();
@@ -81,7 +81,7 @@ export default function skull(): Model {
     });
     solid(to, pos, tint);
     place(to, web, 0.0065); place(to, fine, 0.011); place(to, bold, 0.019);
-    verts.forEach((at) => joints.push({ at: at.clone().setZ(at.z + 0.014), jaw: to === jaw }));
+    verts.forEach((at) => joints.push({ at: at.clone().setZ(at.z + 0.014) }));
   }
   bone(head, cranium, craniumFill, mirror(outline), [socket, nose]);
   bone(jaw, mandible, mandibleFill, [...mirror(jawline), ...[...mirror(gums)].reverse()].map(([x, y]): P => [x, y]), []);
@@ -194,25 +194,21 @@ export default function skull(): Model {
       parts.forEach((x) => x.show(ink));
       fades.forEach((m) => { m.opacity = solidity; });
       plate.visible = back.visible = tag.visible = solidity > 0;
-      // The jaw drops slowly now and then, and the light in the eyes flares with it.
-      const beat = t % 7, open = d < 1 ? 0 : span(beat, 4.4, 5) * (1 - span(beat, 5.5, 5.9));
-      jaw.position.y = -0.2 * open;
-      jaw.rotation.x = 0.1 * open;
-      joints.forEach((j, i) => { q.copy(j.at); if (j.jaw) q.y -= 0.2 * open; q.lerp(from[i], 1 - gather); dots.set(i, q, ICE, 0.6 * (0.75 + 0.25 * Math.sin(t * 1.7 + i * 1.3)) * (0.4 + 0.6 * gather)); });
+      joints.forEach((j, i) => { q.copy(j.at); q.lerp(from[i], 1 - gather); dots.set(i, q, ICE, 0.6 * (0.75 + 0.25 * Math.sin(t * 1.7 + i * 1.3)) * (0.4 + 0.6 * gather)); });
       dots.done();
       eyes.forEach((e) => {
         e.g.visible = d > 0.78;
         e.g.position.x = e.x + look.x * 0.09;
         e.g.position.y = e.y + look.y * 0.06;
-        e.g.scale.setScalar(1 + open * 0.5 + 0.06 * Math.sin(t * 2.3));
-        e.m.color.copy(GOLD).multiplyScalar(0.95 + open * 0.6);
+        e.g.scale.setScalar(1 + 0.06 * Math.sin(t * 2.3));
+        e.m.color.copy(GOLD).multiplyScalar(0.95 + 0.15 * Math.sin(t * 1.4));
       });
       rise.forEach((r, i) => { const u = (r.o + t * r.s) % 1; embers.set(i, q.set(r.x + Math.sin(u * 8 + i) * 0.15, mix(-3.4, 3.8, u), r.z), i % 4 ? HOT : ICE, 0.8 * Math.sin(u * Math.PI) * gather); });
       embers.done();
       head.rotation.set(-look.y * 0.14 + Math.sin(t * 0.7) * 0.012, look.x * 0.3, Math.sin(t * 0.5) * 0.015);
       sign.rotation.set(0, look.x * 0.08, Math.sin(t * 0.8) * 0.008);
       tag.rotation.z = Math.sin(t * 1.1) * 0.022;
-      rimMat.emissiveIntensity = 0.26 + 0.1 * clamp(Math.sin(t * 1.4)) + open * 0.15;
+      rimMat.emissiveIntensity = 0.26 + 0.1 * clamp(Math.sin(t * 1.4));
     },
   };
 }

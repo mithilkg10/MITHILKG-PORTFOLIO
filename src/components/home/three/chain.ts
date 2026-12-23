@@ -69,13 +69,14 @@ export default function chain(): Model {
   const path = (u: number, q: THREE.Vector3) => (u < 0.22 ? approach.getPoint(u / 0.22, q) : u < 0.8 ? q.lerpVectors(entry, leave, (u - 0.22) / 0.58) : last.getPoint((u - 0.8) / 0.2, q));
   const q = v(0, 0, 0), tip = v(0, 0, 0);
   const labels: Label[] = [
-    { text: "Companies", at: v(-7.2, FIRMS, 2.95) }, { text: "Six checks", at: v(-2.6, GATES, 1.95) }, { text: "Regulator", at: v(-0.45, WATCH + 1.05, -2.6) }, { text: "Chained ledger", at: v(3.6, BOOK, 2.95) },
+    { text: "Companies", note: "Buy and sell carbon credits", part: 1, at: v(-6.2, FIRMS, 2.95) }, { text: "Six checks", note: "All must pass", part: 2, at: v(-1.5, GATES, 1.95) }, { text: "Regulator", note: "Warned when a record changes", part: 4, when: [3], at: v(0.2, WATCH + 1.25, -2.6) }, { text: "Ledger", note: "Each block holds the last one's hash", part: 3, when: [1, 2, 3], at: v(4.6, BOOK, 2.95) },
     { text: "New trade", at: tip, tone: "ice" }, { text: "Edited record", at: at(BAD).add(v(0, 0.78, 0)), tone: "tag", small: true },
   ];
 
   return {
     root, labels,
-    view: { dist: 18.4, y: 0.62, tilt: 0.6, yaw: 0.16, aspect: 1.95, sway: 0.1, bloom: 0.3 },
+    view: { dist: 18.4, y: 0.62, tilt: 0.6, yaw: 0.16, aspect: 1.95, sway: 0.04, bloom: 0.3 },
+    focus: (step, p) => step === 0 ? (p < 0.3 ? [-5, -0.3, 0.4, 6.6, 5.4] : [-1.8, 0.1, 0.4, 6.4, 5]) : step < 3 ? [4.7, 0.8, 0.4, 6.4, 5.2] : [3, 1.5, -0.7, 8.4, 6.4],
     tick({ t, step, p }) {
       const go = step === 0 ? span(p, 0.02, 0.9) * 0.8 : step === 1 ? mix(0.8, 1, span(p, 0.02, 0.3)) : 1;
       const seal = step === 0 ? 0 : step === 1 ? span(p, 0.3, 0.55) : 1, edit = step === 2 ? span(p, 0.12, 0.3) : step === 3 ? 1 : 0;
@@ -129,6 +130,8 @@ export default function chain(): Model {
       spray.forEach((d, i) => { const u = (t * 0.7 + i / 60) % 1; burst.set(i, q.copy(at(BAD)).addScaledVector(d, 0.5 + u * 0.7), HOT, Math.max(step === 2 ? edit * 0.7 : 0, caught) * (1 - u)); });
       burst.done();
       labels[4].show = step < 2;
+      labels[0].when = step === 0 && p < 0.3 ? [0] : [];
+      labels[1].when = step === 0 && p >= 0.3 ? [0] : [];
       labels[5].show = edit > 0.5;
     },
   };

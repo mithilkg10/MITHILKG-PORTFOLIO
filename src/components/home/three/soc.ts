@@ -52,19 +52,20 @@ export default function soc(): Model {
   const cables = [new Cable(cable(v(-1.6, HOSTS, 0.2), v(-1.5, RULES, 0.2))), new Cable(cable(v(3.7, RULES, -0.4), v(3.76, CASE, -0.5)))];
   cables.forEach((c) => root.add(c.mesh));
 
-  const n = 330, beads = new Dots(n, 0.12);
+  const n = 176, beads = new Dots(n, 0.16);
   const seeds = Array.from({ length: n }, (_, i) => ({ h: i % 11, phase: rnd(), evil: bad.includes(i % 11), key: (bad.includes(i % 11) ? hotKeys[i % hotKeys.length] : keys[Math.floor(rnd() * 39)]).m.position }));
   root.add(beads.points);
   const q = v(0, 0, 0);
   const labels: Label[] = [
     { text: "Attacker", at: v(-7.6, HOSTS + 1.55, 3.1), tone: "tag", small: true },
-    { text: "11 hosts", at: v(-6.1, HOSTS, 3.35) }, { text: "39 Sigma rules", at: v(1.1, RULES, 2.3) },
-    { text: "One incident", at: v(5.2, CASE + 2, -1.1), tone: "hot" }, { text: "Analyst", at: v(6.5, CASE + 0.1, 1.05) },
+    { text: "11 computers", note: "Each one sends its logs", part: 1, when: [0, 3], at: v(-4.6, HOSTS, 3.5) }, { text: "39 Sigma rules", note: "Bright ones caught something", part: 2, when: [1], at: v(1.1, RULES, 2.45) },
+    { text: "One incident", at: v(5.2, CASE + 2, -1.1), tone: "hot" }, { text: "Analyst", note: "Works one case, not many alerts", part: 3, when: [2], at: v(5.6, CASE, 1.4) },
   ];
 
   return {
     root, labels,
-    view: { dist: 17.6, y: -0.05, tilt: 0.56, yaw: 0.26, aspect: 2.1, sway: 0.1, bloom: 0.34 },
+    view: { dist: 17.6, y: -0.05, tilt: 0.56, yaw: 0.26, aspect: 2.1, sway: 0.04, bloom: 0.34 },
+    focus: (step, p) => step === 0 ? [-4.7, -1.1, 1, 7.4, 5.4] : step === 1 ? [0.6, 0.1, 0.3, 7, 5] : step === 2 ? [4.2, 1.5, -0.3, 6.6, 5.4] : p < 0.25 ? null : [-4.7, -1.1, 1, 7.4, 5.4],
     tick({ t, step, p }) {
       const detect = step > 1 ? 1 : step === 1 ? span(p, 0.05, 0.4) : 0;
       const joined = step > 2 ? 1 : step === 2 ? span(p, 0.05, 0.55) : 0;
