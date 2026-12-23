@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Scramble } from "./Scramble";
+import { Strip } from "./Tape";
 import { Cases, Hive, Journey, Pounds, Rules, Wall } from "./scenes";
 
 type Shot = { label: string; short: string; big: string; title: string; text: string; link: string; href: string; art: ReactNode };
@@ -15,7 +16,7 @@ const shots: Shot[] = [
   { label: "Where I fit", short: "9 certificates, open to roles", big: "9", title: "certificates, from Google, IBM, Cisco and more", text: "I am looking for SOC, detection, incident response and security engineering roles in the UK.", link: "Contact me", href: "#contact", art: <Wall /> },
 ];
 
-/** One minute about MKG, in six drawings that follow each other. */
+/** One minute about MKG, in six drawings that follow each other, between two strips of film. */
 export function Reel() {
   const [playing, setPlaying] = useState(true);
   const [seen, setSeen] = useState(false);
@@ -30,12 +31,13 @@ export function Reel() {
   const shot = shots[now];
   return (
     <section id="profile" className={`hx-reel${playing ? "" : " paused"}${seen ? "" : " waiting"}`} aria-labelledby="profile-title">
-      <div className="hx-band">
+      <Strip side="left" />
+      <div className="hx-gate">
         <header>
           <h2 id="profile-title"><Scramble text="Know me in 60 seconds" /></h2>
-          <button type="button" className="hx-stop" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>
+          <button type="button" className="hx-stop" onClick={() => setPlaying(!playing)}>{playing ? "Stop the film" : "Play the film"}</button>
         </header>
-        <div className="hx-screen" data-line="screen" ref={screen} aria-live={playing ? "off" : "polite"}>
+        <div className="hx-screen" ref={screen} aria-live={playing ? "off" : "polite"}>
           <div key={now} className="hx-shot">
             <div>
               <p className="label">{shot.label}</p>
@@ -58,6 +60,7 @@ export function Reel() {
           ))}
         </ol>
       </div>
+      <Strip side="right" />
     </section>
   );
 }

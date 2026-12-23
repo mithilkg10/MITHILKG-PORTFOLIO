@@ -169,7 +169,7 @@ export function RoleStacks() {
           </g>
         );
       })}
-      <g className="tell" style={after(1.4)}><text x="546" y="34" className="end warm small">Amber: I built the tool myself</text></g>
+      <g className="tell" style={after(1.4)}><text x="546" y="34" className="end warm small">Highlighted: I built the tool myself</text></g>
     </Art>
   );
 }

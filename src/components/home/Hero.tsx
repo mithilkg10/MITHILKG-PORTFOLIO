@@ -14,7 +14,7 @@ export function Hero() {
     <section className="hx-hero" id="top">
       <h1 aria-label={personal.name}><Scramble text={first} speed={6} /><br /><Scramble text={rest.join(" ")} speed={6} delay={350} /></h1>
       <Typed words={work} />
-      <div className="hx-portrait" data-line="start"><div className="hx-face"><Picture src="/pictures/mithil" widths={[320, 640]} sizes="(max-width: 900px) 32vw, 400px" width={640} height={800} alt={personal.name} eager /></div></div>
+      <div className="hx-portrait"><div className="hx-face"><Picture src="/pictures/mithil" widths={[320, 640]} sizes="(max-width: 900px) 32vw, 400px" width={640} height={800} alt={personal.name} eager /></div></div>
       <div className="hx-lede">
         <div>
           <h2>Cybersecurity engineer for SOC, detection and incident response</h2>

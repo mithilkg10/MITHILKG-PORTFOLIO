@@ -8,6 +8,7 @@ import { Hero } from "@/components/home/Hero";
 import { Reel } from "@/components/home/Reel";
 import { Skills } from "@/components/home/Skills";
 import { Showcase } from "@/components/home/Showcase";
+import { TapeAcross } from "@/components/home/Tape";
 import { LabCases } from "@/components/home/LabCases";
 import { Record } from "@/components/home/Record";
 import { SignalLine } from "@/components/home/SignalLine";
@@ -27,6 +28,7 @@ export default function Home() {
           <Reel />
           <Skills />
           <Showcase />
+          <TapeAcross />
           <LabCases />
           <Record />
         </main>
