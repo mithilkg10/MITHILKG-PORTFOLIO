@@ -1,4 +1,4 @@
-/** The two colour themes. One number, from 0 (blue) to 1 (red), drives the page, the 3D models and the background together. */
+/** The two colour themes. One number, from 0 (blue) to 1 (red, the opening theme), drives the page, the 3D models and the background together. */
 export type Theme = "blue" | "red";
 const KEY = "mkg-theme", SECONDS = 1.8;
 
@@ -15,8 +15,8 @@ function show(x: number) {
   listeners.forEach((f) => f());
 }
 
-/** Runs before the first paint, so a returning visitor never sees the other theme flash. A link can also ask for one with ?theme=red. */
-export const themeScript = `try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("${KEY}");if(t==="red")document.documentElement.style.setProperty("--t","1")}catch(e){}`;
+/** Runs before the first paint, so a returning visitor never sees the other theme flash. A link can also ask for one with ?theme=blue. */
+export const themeScript = `try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("${KEY}");if(t!=="blue")document.documentElement.style.setProperty("--t","1")}catch(e){}`;
 
 /** Takes over from the script above and reports the theme it chose. */
 export function startTheme(): Theme {

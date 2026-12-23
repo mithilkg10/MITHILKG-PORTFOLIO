@@ -7,10 +7,7 @@ import { Picture } from "./Picture";
 import { Scramble, Typed } from "./Scramble";
 import { Stage } from "./three/Stage";
 
-/** ?symbol=shield shows the alternative to the lion, so the two can be compared. */
-const symbol = () => new URLSearchParams(window.location.search).get("symbol") === "shield"
-  ? import("./three/shield").then((m) => m.default)
-  : import("./three/lion").then((m) => m.default);
+const board = () => import("./three/skull").then((m) => m.default);
 const acts = [{ title: "Draw", text: "", seconds: 3.8 }, { title: "Watch", text: "", seconds: 60 }];
 const work = ["I write detections.", "I investigate alerts.", "I design secure networks.", "I stop payment fraud.", "I build the security tools."];
 
@@ -18,8 +15,8 @@ export function Hero() {
   const [first, ...rest] = personal.name.split(" ");
   return (
     <section className="hx-hero" id="top">
-      <Stage className="hero" load={symbol} steps={acts} still={1} loopFrom={1} rail="none"
-        describe="One side of a lion's face, looking out from the left edge of the page. It is made of glowing lines joined by dots, and its eye follows the pointer." />
+      <Stage className="hero" load={board} steps={acts} still={1} loopFrom={1} rail="none"
+        describe="A danger board. A skull made of glowing lines and dots stands in front of a warning triangle with crossed bones, above a hanging sign that reads Danger. Its eyes follow the pointer." />
       <div className="hx-lede">
         <h1 aria-label={personal.name}><Scramble text={first} speed={6} /><br /><Scramble text={rest.join(" ")} speed={6} delay={350} /></h1>
         <Typed words={work} />
@@ -32,6 +29,7 @@ export function Hero() {
           <a href={links.vyomrixDemo} target="_blank" rel="noopener noreferrer">Open the live SOC demo</a>
         </div>
       </div>
+      <div className="hx-tape" aria-hidden="true" />
     </section>
   );
 }

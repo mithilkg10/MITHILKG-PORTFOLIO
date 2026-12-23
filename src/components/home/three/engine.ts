@@ -74,9 +74,6 @@ export class Engine {
     this.composer.setPixelRatio(this.ratio);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
-    // A model that lives on the left edge shows only what stands to the right of its centre line.
-    const { edge } = this.model.view;
-    if (edge !== undefined) this.camera.setViewOffset(w, h, w / 2 - h * edge, 0, w, h);
     this.camera.updateProjectionMatrix();
   }
 

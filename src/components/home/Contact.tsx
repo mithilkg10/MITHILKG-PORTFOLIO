@@ -4,6 +4,7 @@ import { Scramble } from "./Scramble";
 export function Contact() {
   return (
     <footer id="contact" className="hx-contact">
+      <div className="hx-tape" aria-hidden="true" />
       <div className="hx-band">
         <h2><Scramble text="Hiring for security operations or detection engineering?" /></h2>
         <a className="mail" href={`mailto:${personal.email}`}>{personal.email}</a>

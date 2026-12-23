@@ -5,7 +5,7 @@ import { changeTheme, startTheme, type Theme } from "./theme";
 
 /** One button that fades the whole page between blue and red. */
 export function ThemeSwitch() {
-  const [theme, setTheme] = useState<Theme>("blue");
+  const [theme, setTheme] = useState<Theme>("red");
   useEffect(() => setTheme(startTheme()), []);
   const flip = () => { const to = theme === "blue" ? "red" : "blue"; setTheme(to); changeTheme(to); };
   return (

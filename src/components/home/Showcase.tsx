@@ -39,6 +39,7 @@ function Intro({ name, lead, text, actions }: { name: string; lead: string; text
 export function Showcase() {
   return (
     <section id="projects" className="hx-projects">
+      <div className="hx-tape" aria-hidden="true" />
       <header className="hx-head hx-band">
         <h2><Scramble text="What I have built" /></h2>
         <p>Five projects. Each one opens with a 3D model of how it works, then shows what it does.</p>

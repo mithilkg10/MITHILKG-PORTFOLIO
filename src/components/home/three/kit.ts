@@ -14,8 +14,8 @@ export type Frame = { t: number; dt: number; step: number; p: number; px: number
 export type Model = {
   root: THREE.Group;
   labels: Label[];
-  /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. bloom: how far bright parts glow. edge: put the centre line on the left edge, this share of the height inside it. */
-  view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number; bloom?: number; edge?: number };
+  /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. bloom: how far bright parts glow. */
+  view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number; bloom?: number };
   tick(f: Frame): void;
 };
 export type Build = () => Model;
