@@ -33,6 +33,9 @@ export function triangulate(p: P[]) {
 
 export const smooth = (pts: THREE.Vector3[], per = 4) => pts.length < 3 ? pts : new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints((pts.length - 1) * per);
 
+/** Whether a point lies inside a closed outline. */
+export const inside = (x: number, y: number, poly: P[]) => poly.reduce((hit, [ax, ay], i) => { const [bx, by] = poly[(i + 1) % poly.length]; return (ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !hit : hit; }, false);
+
 /** Glowing strokes of any width, revealed in the order they were added. */
 export class Strokes {
   private at: number[] = []; private col: number[] = []; private key: number[] = [];

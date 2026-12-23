@@ -5,6 +5,7 @@ import { ThreatMapBackground } from "@/components/ui/ThreatMapBackground";
 import { themeScript } from "@/components/home/theme";
 import { Nav } from "@/components/home/Nav";
 import { Hero } from "@/components/home/Hero";
+import { Reel } from "@/components/home/Reel";
 import { Skills } from "@/components/home/Skills";
 import { Showcase } from "@/components/home/Showcase";
 import { LabCases } from "@/components/home/LabCases";
@@ -20,6 +21,7 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
+        <Reel />
         <Skills />
         <Showcase />
         <LabCases />
