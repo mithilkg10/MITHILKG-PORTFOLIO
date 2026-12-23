@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { roleGroups, roles } from "@/lib/data/homeData";
 import { certifications } from "@/lib/data/resume";
 import { Certificate } from "./Certificate";
 
@@ -153,4 +154,83 @@ export function Hive() {
 /** The nine certificates as a wall. */
 export function Wall() {
   return <div className="hx-wall" aria-hidden="true"><div>{certifications.map((c, i) => <span key={c.id} style={after(0.1 + i * 0.13)}><Certificate of={c} sizes="200px" eager /></span>)}</div></div>;
+}
+
+/** Every role on the page as one slab, stacked by the kind of work. */
+export function RoleStacks() {
+  return (
+    <Art>
+      {roleGroups.map((g, i) => {
+        const x = 80 + i * 134, [first, ...rest] = g.name.split(" and ");
+        return (
+          <g key={g.name}>
+            {g.roles.map((id, k) => <Block key={id} x={x} y={318 - k * 42} w={56} h={24} className={roles.find((r) => r.id === id)!.basis === "Built it" ? "hot" : ""} at={0.1 + i * 0.12 + k * 0.16} />)}
+            <g className="tell" style={after(0.6 + i * 0.15)}><text x={x} y={318 - g.roles.length * 42 - 2} className="count">{g.roles.length}</text><text x={x} y="396">{first}{rest.length > 0 && " and"}</text><text x={x} y="417">{rest[0]}</text></g>
+          </g>
+        );
+      })}
+      <g className="tell" style={after(1.4)}><text x="546" y="34" className="end warm small">Amber: I built the tool myself</text></g>
+    </Art>
+  );
+}
+
+const built: [name: string, id: string, x: number, y: number, icon: string][] = [
+  ["MedTechnX", "medtechnx", 100, 92, "M0-15v10M-16 12V3H16v9M0-5v17M-5-15H5M-21 12h10M-5 12H5M11 12h10"],
+  ["Veto", "veto", 460, 92, "M-17-10h34v22h-34zM-17-3h34M-11 6h8"],
+  ["VYOMRIX", "vyomrix", 280, 212, "M0-20l19 7v12c0 12-8 18-19 23-11-5-19-11-19-23v-12zM-8 1l6 6L9-6"],
+  ["ABHEDYA", "abhedya", 100, 332, "M0-16l14 8V8L0 16-14 8V-8zM0-5l5 3v5l-5 3-5-3v-5z"],
+  ["CarbonEx", "carbonex", 460, 332, "M-4 4a7 7 0 0 1 0-10l5-5a7 7 0 0 1 10 10l-3 3M4-4a7 7 0 0 1 0 10l-5 5a7 7 0 0 1-10-10l3-3"],
+];
+
+/** The five projects as plates on one board. Each one is a link to its place on the page. */
+export function ProjectBoard() {
+  return (
+    <nav aria-label="Projects">
+      <svg className="hx-art" viewBox="0 0 560 440">
+        {built.filter((b) => b[1] !== "vyomrix").map(([, id, x, y], i) => <Wire key={id} d={`M280 212H${x < 280 ? 200 : 360}Q${x} 212 ${x} ${y}`} tone={i % 3 ? "ice" : "hot"} at={0.7 + i * 0.15} />)}
+        {built.map(([name, id, x, y, icon], i) => {
+          const main = id === "vyomrix";
+          return (
+            <a key={id} href={`#${id}`}>
+              <Block x={x} y={y} w={main ? 96 : 72} h={main ? 40 : 24} className={main ? "hot" : ""} at={0.1 + i * 0.13}><path className="icon" transform={`translate(${x} ${y})`} d={icon} /></Block>
+              <g className="tell" style={after(0.6 + i * 0.13)}><text x={x} y={y + (main ? 112 : 84)}>{name}</text></g>
+            </a>
+          );
+        })}
+      </svg>
+    </nav>
+  );
+}
+
+/** The closed lab network: attack, target, monitoring and the written case. */
+export function LabRange() {
+  const stops: [string, string, number, number, string, string][] = [
+    ["Kali", "Runs the attack", 90, 190, "hot", "M-14-10l11 10-11 10M1 11h14"],
+    ["Windows", "Is attacked", 230, 260, "", "M-14-11l12-2v12h-12zM2-14l13-2V-1H2zM-14 3h12v12l-12-2zM2 3h13v15L2 16z"],
+    ["Wazuh", "Raises the alert", 340, 130, "", "M0-15a11 11 0 0 1 11 11v8l5 6h-32l5-6v-8a11 11 0 0 1 11-11M-4 15h8"],
+    ["Case file", "Proof and limits", 480, 200, "", "M-12-16H5l8 8v24h-25zM-6-2H7M-6 5H7M-6 12H2"],
+  ];
+  return (
+    <Art>
+      <polygon className="fence" points="280,20 580,190 280,360 -20,190" />
+      <Wire d="M90 190L230 260" tone="hot" at={0.6} /><Wire d="M230 260L340 130" at={1.2} /><Wire d="M340 130L480 200" at={1.8} />
+      {stops.map(([name, what, x, y, tone, icon], i) => (
+        <g key={name}>
+          <Block x={x} y={y} w={58} h={26} className={tone} at={0.2 + i * 0.5}><path className="icon" transform={`translate(${x} ${y - 2})`} d={icon} /></Block>
+          <g className="tell" style={after(0.6 + i * 0.5)}><text x={x} y={y + 78}>{name}</text><text x={x} y={y + 97} className="sub">{what}</text></g>
+        </g>
+      ))}
+      <g className="tell" style={after(2.2)}><text x="280" y="418" className="cool small">A closed network, with no way out to the internet</text></g>
+    </Art>
+  );
+}
+
+/** Where the line down the page ends. */
+export function Inbox() {
+  return (
+    <Art>
+      {[1, 2, 3].map((k) => <ellipse key={k} className="ring" cx="280" cy="236" rx={k * 86} ry={k * 46} />)}
+      <Block x={280} y={190} w={110} h={46} className="hot" at={0.2}><path className="icon" d="M236 164h88v54h-88zM236 166l44 32 44-32" /></Block>
+    </Art>
+  );
 }

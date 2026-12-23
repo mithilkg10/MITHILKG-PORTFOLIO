@@ -7,6 +7,8 @@ import { LedgerModel } from "./models/LedgerModel";
 import { NetworkModel } from "./models/NetworkModel";
 import { VetoModel } from "./models/VetoModel";
 import { Rise, Scramble } from "./Scramble";
+import { Chapter } from "./Chapter";
+import { ProjectBoard } from "./scenes";
 import { Screens } from "./Screens";
 import { ChainStage, FraudStage, HiveStage, NetworkStage, SocStage } from "./three/stages";
 
@@ -39,10 +41,11 @@ function Intro({ name, lead, text, actions }: { name: string; lead: string; text
 export function Showcase() {
   return (
     <section id="projects" className="hx-projects">
-      <header className="hx-head hx-band">
-        <h2><Scramble text="What I have built" /></h2>
-        <p>Five projects. Each one opens with a 3D model of how it works, then shows what it does.</p>
-      </header>
+      <div className="hx-band">
+        <Chapter title="What I have built" join={[0.94, 0.23]} art={<ProjectBoard />}>
+          <p>Five projects. Each one opens with a 3D model of how it works, then shows what it does.</p>
+        </Chapter>
+      </div>
 
       <article className="hx-project" id="vyomrix">
         <Intro name="VYOMRIX" lead="A security operations platform with its own SIEM engine."

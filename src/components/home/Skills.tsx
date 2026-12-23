@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { logRows, roleGroups, roles, type RoleId } from "@/lib/data/homeData";
 import { cases } from "@/app/lab/data";
 import { Picture } from "./Picture";
-import { Rise, Scramble } from "./Scramble";
+import { Scramble } from "./Scramble";
+import { Chapter } from "./Chapter";
+import { RoleStacks } from "./scenes";
 import { SystemMap } from "./SystemMap";
 import { Stage } from "./three/Stage";
 
@@ -120,10 +122,9 @@ export function Skills() {
 
   return (
     <section id="skills" className="hx-skills hx-band">
-      <header className="hx-head">
-        <h2><Scramble text="Security roles, and the work behind each one" /></h2>
-        <Rise><p>{roles.length} roles. Each one says how I did the work, whether I built it, tested it in my lab or am still learning it, and links to the proof.</p></Rise>
-      </header>
+      <Chapter title="Security roles, and the work behind each one" join={[0.95, 0.66]} art={<RoleStacks />}>
+        <p>{roles.length} roles. Each one says how I did the work, whether I built it, tested it in my lab or am still learning it, and links to the proof.</p>
+      </Chapter>
       <nav className="hx-roles" aria-label="Security roles">
         {roleGroups.map((g) => (
           <div key={g.name}>

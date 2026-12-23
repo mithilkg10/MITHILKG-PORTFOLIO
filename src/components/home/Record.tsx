@@ -14,12 +14,12 @@ export function Record() {
           <article>
             <time>2026 – 2027</time>
             <h3>University of Warwick</h3>
-            <p>MSc Cyber Security Engineering, Coventry</p>
+            <p>MSc Cyber Security Engineering, Coventry, UK</p>
           </article>
           <article>
             <time>{isro.period}</time>
             <h3>ISRO LEOS</h3>
-            <p>{isro.role}, Bangalore</p>
+            <p>{isro.role}</p>
             <ul>{isro.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
           </article>
           <article>

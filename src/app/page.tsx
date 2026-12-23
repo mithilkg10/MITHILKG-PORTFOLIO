@@ -10,6 +10,7 @@ import { Skills } from "@/components/home/Skills";
 import { Showcase } from "@/components/home/Showcase";
 import { LabCases } from "@/components/home/LabCases";
 import { Record } from "@/components/home/Record";
+import { SignalLine } from "@/components/home/SignalLine";
 import { Contact } from "@/components/home/Contact";
 
 export default function Home() {
@@ -19,15 +20,18 @@ export default function Home() {
       <ThreatMapBackground themed />
       <a className="hx-skip" href="#skills">Skip to skills</a>
       <Nav />
-      <main>
-        <Hero />
-        <Reel />
-        <Skills />
-        <Showcase />
-        <LabCases />
-        <Record />
-      </main>
-      <Contact />
+      <div className="hx-flow">
+        <SignalLine />
+        <main>
+          <Hero />
+          <Reel />
+          <Skills />
+          <Showcase />
+          <LabCases />
+          <Record />
+        </main>
+        <Contact />
+      </div>
     </div>
   );
 }

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { cases, techniques } from "@/app/lab/data";
 import { links } from "@/lib/data/homeData";
-import { Scramble } from "./Scramble";
+import { Chapter } from "./Chapter";
+import { LabRange } from "./scenes";
 
 export function LabCases() {
   const [index, setIndex] = useState(0);
@@ -13,10 +14,9 @@ export function LabCases() {
   return (
     <section id="lab" className="hx-lab">
       <div className="hx-band">
-        <header className="hx-head">
-          <h2><Scramble text="Six investigations from my own lab" /></h2>
+        <Chapter title="Six investigations from my own lab" join={[0.95, 0.48]} art={<LabRange />}>
           <p>An isolated Kali and Windows range. I ran the behaviour, kept the evidence and wrote up what it does and does not prove.</p>
-        </header>
+        </Chapter>
         <div className="hx-case">
           <div className="hx-casetabs" role="group" aria-label="Investigations">
             {cases.map((k, i) => (
