@@ -39,7 +39,7 @@ export default function skull(): Model {
   const root = new THREE.Group(), board = new THREE.Group(), head = new THREE.Group(), jaw = new THREE.Group(), rnd = random(23), sides = [1, -1];
   root.add(board, head);
   head.add(jaw);
-  head.position.set(0, 0.28, 0.35);
+  head.position.set(0, 0.28, 0.85);
   const on = (x: number, y: number, lift = 0) => v(x, y, depth(x, y) + lift);
   const light = v(-0.4, 0.65, 0.65).normalize();
   const joints: { at: THREE.Vector3 }[] = [], fades: THREE.Material[] = [], parts: { show: (u: number) => void }[] = [];
