@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { attacks, type Place } from "@/lib/data/networkAttacks";
-import { Dots, HOT, ICE, clamp, random, span, v, type Label, type Model } from "./kit";
+import { Dots, HOT, ICE, clamp, random, span, v, type Focus, type Label, type Model } from "./kit";
 import { Cable, Trail, cable, desk, plate, router, server, switchBox, threat, type Device } from "./iso";
 
 type Id = Place | "core" | "tech" | "biz" | "serv" | "partner";
@@ -81,14 +81,18 @@ export default function network(): Model {
     tone: id === "attacker" ? "tag" : "plain",
   }));
   const plain: Label[] = [
-    { text: "Outside", at: v(2.35, TOP, 0.6) }, { text: "R-CORE firewall", at: v(-1.75, MID + 0.9, -0.2), tone: "ice" },
-    { text: "Technical", at: v(-6.4, LOW, 2.55) }, { text: "Business", at: v(-1.6, LOW, 2.75) }, { text: "Services", at: v(5.6, LOW, 2.75) },
+    { text: "Outside", note: "Internet and partners", part: 1, at: v(2.75, TOP, 0.4) }, { text: "Core firewall", note: "Joins and guards all three", part: 2, at: v(-2.1, MID + 1.05, -0.2) },
+    { text: "Technical", note: "Development, QA, IT", part: 3, at: v(-5, LOW, 2.75) }, { text: "Business", note: "Finance, HR, Executive", part: 4, at: v(0, LOW, 3) }, { text: "Services", note: "Shared servers, training lab", part: 5, at: v(5, LOW, 2.8) },
   ];
 
   return {
     root, labels: [...labels, ...plain],
-    view: { dist: 19.6, y: 0, tilt: 0.62, yaw: 0.3, aspect: 1.85, sway: 0.1, bloom: 0.26 },
+    view: { dist: 19.6, y: 0, tilt: 0.62, yaw: 0.3, aspect: 1.85, sway: 0.04, bloom: 0.26 },
+    focus: (step, p) => p > 0.62 ? ([[2.2, 0.8, 0.2, 9, 8.6], [2, -0.1, 0.3, 10.5, 8], [3.6, 0, 0.3, 9, 8], [0.4, 0, 0.2, 12.5, 8]] as Focus[])[step] : ([[0.2, 2.8, 0.2, 5.4, 4.6], [0, -0.7, 0.5, 5.8, 5.4], [4.8, -0.9, 0.3, 5.8, 5.2], [-4.6, -0.9, 0, 5.8, 5.2]] as Focus[])[step],
     tick({ t, step, p }) {
+      // One heading at a time: where the attack starts, then the gate that decides.
+      const lit = p > 0.62 ? 0 : step === 0 ? (p < 0.26 ? 1 : 2) : [4, 5, 3][step - 1];
+      for (const l of plain) if (l.part) l.when = l.part === lit ? [step] : [];
       cables.forEach((c) => c.run(t));
       villain.rotation.y = t * 0.5;
       villain.scale.setScalar(1 + 0.03 * Math.sin(t * 3));

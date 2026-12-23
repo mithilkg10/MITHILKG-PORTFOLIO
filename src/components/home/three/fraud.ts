@@ -38,7 +38,7 @@ export default function fraud(): Model {
   freed.mesh.material.color.set(0x4fb8c9);
   root.add(path.mesh, freed.mesh);
 
-  const n = 260, coins = new Dots(n, 0.15), flow = Array.from({ length: n }, (_, i) => ({ o: rnd(), s: 0.09 + rnd() * 0.07, j: v(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.5), risky: i % 9 === 0 }));
+  const n = 144, coins = new Dots(n, 0.21), flow = Array.from({ length: n }, (_, i) => ({ o: rnd(), s: 0.09 + rnd() * 0.07, j: v(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.5), risky: i % 9 === 0 }));
   root.add(coins.points);
   // Payments on hold stand in front of the investigator.
   const held = Array.from({ length: 6 }, (_, i) => {
@@ -48,14 +48,15 @@ export default function fraud(): Model {
     return { m, mat, x: -0.1 + (i % 3) * 0.55, z: 3.15 + Math.floor(i / 3) * 0.65, ok: i % 3 !== 1 };
   });
   const labels: Label[] = [
-    { text: "Customers", at: v(-6.4, Y, 2.5) }, { text: "35 scoring rules", at: v(-2.1, Y + 0.5, 2.2) }, { text: "Bank", at: v(6.8, Y + 1.2, 1.4) },
-    { text: "Held for a person", at: v(4.2, Y - 1.15, 3.9), tone: "hot" },
+    { text: "Customers", note: "Payments leave their phones", part: 1, when: [0], at: v(-5.6, Y, 2.65) }, { text: "35 rules", note: "Each bar adds to the risk score", part: 2, when: [1], at: v(-1.3, Y + 0.5, 2.35) }, { text: "Bank", note: "Safe payments arrive", part: 4, when: [0, 3], at: v(5.8, Y + 1.2, 1.6) },
+    { text: "Investigator", note: "Risky payments wait here", part: 3, when: [2, 3], at: v(1.3, Y - 1.15, 5.1), tone: "hot" },
   ];
   const q = v(0, 0, 0);
 
   return {
     root, labels,
-    view: { dist: 19.2, y: -0.62, tilt: 0.6, yaw: 0.24, aspect: 1.95, sway: 0.1, bloom: 0.32 },
+    view: { dist: 19.2, y: -0.62, tilt: 0.6, yaw: 0.24, aspect: 1.95, sway: 0.04, bloom: 0.32 },
+    focus: (step) => step === 0 ? [-3.8, -0.1, 0.4, 7.8, 5] : step === 1 ? [0, 0.2, -0.2, 6, 5] : step === 2 ? [0.8, -0.8, 2, 6.2, 6.4] : [3.2, -0.3, 2, 8, 6.6],
     tick({ t, step, p }) {
       const scan = step > 0 ? 1 : 0, stopping = step > 1 ? 1 : 0, decide = step === 3 ? span(p, 0.2, 0.6) : 0;
       cables.forEach((c) => c.run(t));
