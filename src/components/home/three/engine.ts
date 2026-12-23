@@ -77,9 +77,6 @@ export class Engine {
     this.composer.setPixelRatio(this.ratio);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
-    // A model that grows out of the side of the screen keeps its front edge in view and lets the rest run off.
-    const { right, dist } = this.model.view;
-    if (right !== undefined) this.camera.setViewOffset(w, h, right * h / (2 * dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) - w / 2, 0, w, h);
     this.camera.updateProjectionMatrix();
   }
 
@@ -97,7 +94,7 @@ export class Engine {
     this.model.tick({ ...f, look: this.look, t: this.t, px: Math.min(this.width, this.height) * this.ratio });
     const a = yaw + this.yaw + Math.sin(this.t * 0.16) * sway, b = tilt + this.pitch;
     // Frame the part being explained. Wide screens keep its surroundings in view, narrow ones move right in.
-    const whole = dist * (this.model.view.right === undefined ? Math.max(1, aspect / this.camera.aspect) : 1), focus = this.model.focus?.(f.step, f.p), k = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const whole = dist * Math.max(1, aspect / this.camera.aspect), focus = this.model.focus?.(f.step, f.p), k = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const wide = this.camera.aspect > 1.25, part = focus ? Math.min(whole, Math.max(focus[3] / this.camera.aspect, focus[4]) / k * 1.08) : whole, goal = wide ? Math.max(part, whole * 0.72) : part;
     const to = focus ? new THREE.Vector3(focus[0], focus[1], focus[2]).lerp(new THREE.Vector3(0, y, 0), wide ? 0.3 : 0) : new THREE.Vector3(0, y, 0), move = still || !this.dist ? 1 : 1 - Math.exp(-real * 2.6);
     this.at.lerp(to, move);

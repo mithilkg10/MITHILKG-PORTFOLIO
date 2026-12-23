@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { certifications, education, publications } from "@/lib/data/resume";
 import { experience } from "@/lib/data/portfolioOverrides";
-import { Picture } from "./Picture";
+import { Certificate } from "./Certificate";
 import { Scramble } from "./Scramble";
-
-/** /certificates/some_name.jpg is shown from /pictures/cert-some-name. */
-const pictureOf = (url: string) => `/pictures/cert-${url.split("/").pop()!.split(".")[0].replaceAll("_", "-")}`;
 
 export function Record() {
   const isro = experience[0];
@@ -46,10 +43,10 @@ export function Record() {
       <div id="certifications" className="hx-band hx-certs">
         <h2><Scramble text="Certificates" /></h2>
         <ul>
-          {[...certifications].sort((a, b) => Number(b.url.startsWith("/")) - Number(a.url.startsWith("/"))).map((c) => (
+          {certifications.map((c) => (
             <li key={c.id}>
               <a href={c.url} target="_blank" rel="noopener noreferrer">
-                {c.url.startsWith("/") && <Picture src={pictureOf(c.url)} widths={[480, 960]} sizes="(max-width: 560px) 92vw, 300px" width={1300} height={940} alt="" />}
+                <Certificate of={c} sizes="(max-width: 560px) 92vw, 400px" />
                 <b>{c.title}</b><span>{c.issuer}, {c.year}</span>
               </a>
             </li>

@@ -18,8 +18,8 @@ export type Frame = { t: number; dt: number; step: number; p: number; px: number
 export type Model = {
   root: THREE.Group;
   labels: Label[];
-  /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. bloom: how far bright parts glow. right: the model stands against the left side of the screen, with this x of its own at the right edge of the canvas. */
-  view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number; bloom?: number; right?: number };
+  /** Camera distance, height of the look point, resting tilt and the width:height the model was composed for. bloom: how far bright parts glow. */
+  view: { dist: number; y?: number; tilt?: number; yaw?: number; aspect: number; sway?: number; bloom?: number };
   /** The part being explained right now. The camera moves in on it; null shows everything. */
   focus?(step: number, p: number): Focus | null;
   tick(f: Frame): void;

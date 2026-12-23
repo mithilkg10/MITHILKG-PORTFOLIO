@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { experience } from "@/lib/data/portfolioOverrides";
-import { education } from "@/lib/data/resume";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Picture } from "./Picture";
 import { Scramble } from "./Scramble";
+import { Cases, Hive, Journey, Pounds, Rules, Wall } from "./scenes";
 
 const signs = {
   key: <><circle cx="50" cy="51" r="8" /><path d="M50 59v23M50 71h9M50 80h7" /></>,
@@ -38,34 +37,60 @@ function Strip({ side }: { side: "left" | "right" }) {
   );
 }
 
-const isro = experience[0];
-const facts: { label: string; title: string; text: ReactNode; href: string }[] = [
-  { label: "Studying", title: "MSc Cyber Security Engineering", text: "University of Warwick, 2026 – 2027", href: "#experience" },
-  { label: "Worked at", title: "ISRO LEOS", text: `${isro.role}, ${isro.period.replaceAll(" ", "\u00a0")}`, href: "#experience" },
-  { label: "Built", title: "A security operations platform", text: "VYOMRIX runs 39 detection rules, from first log to contained attack", href: "#vyomrix" },
-  { label: "Investigated", title: "Six cases in my own lab", text: "Each with its evidence, its result and its limits", href: "#lab" },
-  { label: "Researched", title: "First author, accepted at ICIICE 2026", text: "A multi-agent AI framework for cyber defence", href: "#research" },
-  { label: "Graduated", title: "B.Tech Information Science", text: `${education.institution}, CGPA\u00a0${education.cgpa}`, href: "#experience" },
+type Shot = { label: string; short: string; big: string; title: string; text: string; link: string; href: string; art: ReactNode };
+/** Six frames of ten seconds. The row under the screen says the same in brief, for anyone who does not wait. */
+const shots: Shot[] = [
+  { label: "Who I am", short: "MSc at Warwick, former ISRO intern", big: "Warwick", title: "MSc Cyber Security Engineering, 2026 to 2027", text: "Before that, nine weeks as an intern at ISRO LEOS and a B.Tech with a CGPA of 8.8.", link: "Experience and study", href: "#experience", art: <Journey /> },
+  { label: "What I built", short: "A SOC platform with 39 rules", big: "39", title: "detection rules in a security platform I built", text: "VYOMRIX reads logs, finds the attack and helps an analyst stop it. It covers 33 ATT&CK techniques.", link: "See VYOMRIX", href: "#vyomrix", art: <Rules /> },
+  { label: "What I investigated", short: "Six attacks, each with evidence", big: "6", title: "attacks run and investigated in my lab", text: "Five passed. One is marked partial, because the evidence proved only some of it.", link: "Open the cases", href: "#lab", art: <Cases /> },
+  { label: "What I prevent", short: "97% of test fraud flagged", big: "97%", title: "of fraud value flagged by Veto", text: "35 readable rules score each payment and a person decides. Measured on a synthetic bank.", link: "See Veto", href: "#veto", art: <Pounds /> },
+  { label: "What I research", short: "First author, accepted twice", big: "2", title: "first-author acceptances for AI cyber defence", text: "A talk at ICIICE 2026 and a book chapter. Three models score traffic and lead attackers into a decoy.", link: "Read the research", href: "#research", art: <Hive /> },
+  { label: "Where I fit", short: "9 certificates, open to roles", big: "9", title: "certificates, from Google, IBM, Cisco and more", text: "I am looking for SOC, detection, incident response and security engineering roles in the UK and India.", link: "Contact me", href: "#contact", art: <Wall /> },
 ];
 
-/** The short version of the whole page, framed by two film reels that never stop until the visitor asks. */
+/** One minute about MKG on a cinema screen, between two film reels that never stop until the visitor asks. */
 export function Reel() {
   const [playing, setPlaying] = useState(true);
+  const [seen, setSeen] = useState(false);
+  const [now, setNow] = useState(0);
+  const screen = useRef<HTMLDivElement>(null);
+  // The minute runs only while the screen is in view, so nobody arrives in the middle of it.
+  useEffect(() => {
+    const view = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.45 });
+    view.observe(screen.current!);
+    return () => view.disconnect();
+  }, []);
+  const shot = shots[now];
   return (
-    <section id="profile" className={playing ? "hx-reel" : "hx-reel paused"} aria-labelledby="profile-title">
+    <section id="profile" className={`hx-reel${playing ? "" : " paused"}${seen ? "" : " waiting"}`} aria-labelledby="profile-title">
       <Strip side="left" />
       <div className="hx-gate">
-        <h2 id="profile-title"><Scramble text="For every danger, an answer I built" /></h2>
-        <p>I work in security operations and detection engineering. This is my record in six lines, and each one opens the detail.</p>
-        <ul>
-          {facts.map((f) => (
-            <li key={f.label}><a href={f.href}><span>{f.label}</span><b>{f.title}</b><small>{f.text}</small></a></li>
-          ))}
-        </ul>
-        <div className="hx-actions">
-          <a className="primary" href="#contact">Contact me</a>
+        <header>
+          <h2 id="profile-title"><Scramble text="Know me in 60 seconds" /></h2>
           <button type="button" className="hx-stop" onClick={() => setPlaying(!playing)}>{playing ? "Stop the film" : "Play the film"}</button>
+        </header>
+        <div className="hx-screen" ref={screen} aria-live={playing ? "off" : "polite"}>
+          <div key={now} className="hx-shot">
+            <div>
+              <p className="label">{shot.label}</p>
+              <p className={/\d/.test(shot.big) ? "big" : "big word"}>{shot.big}</p>
+              <h3>{shot.title}</h3>
+              <p>{shot.text}</p>
+              <a href={shot.href}>{shot.link}</a>
+            </div>
+            {shot.art}
+          </div>
         </div>
+        <ol className="hx-cues">
+          {shots.map((s, i) => (
+            <li key={s.label}>
+              <button type="button" className={i < now ? "past" : undefined} aria-current={i === now ? "step" : undefined} onClick={() => setNow(i)}
+                onAnimationEnd={(e) => { if (e.animationName === "hx-cue") setNow((now + 1) % shots.length); }}>
+                <b>{s.label}</b><span>{s.short}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
       <Strip side="right" />
     </section>

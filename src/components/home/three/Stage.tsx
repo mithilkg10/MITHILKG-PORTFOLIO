@@ -13,15 +13,13 @@ const HOLD = 5;
  * Runs one 3D model and its story. The model loads when it is about to scroll into view, draws only
  * while visible, turns when dragged, and shows a single still when the visitor prefers reduced motion.
  */
-export function Stage({ load, describe, steps, start = 0, still = start, loopFrom = 0, className = "", rail = "story" }: {
+export function Stage({ load, describe, steps, start = 0, still = start, className = "", rail = "story" }: {
   load: () => Promise<Build>;
   describe: string;
   steps: Step[];
   start?: number;
   /** The step shown when motion is reduced. */
   still?: number;
-  /** After the last step the story returns here. */
-  loopFrom?: number;
   className?: string;
   /** story: numbered steps. attacks: buttons that launch one, with its result. */
   rail?: "story" | "attacks" | "none";
@@ -66,7 +64,7 @@ export function Stage({ load, describe, steps, start = 0, still = start, loopFro
         last = now;
         if (c.playing) {
           c.at += dt;
-          if (c.at > (steps[c.step].seconds ?? HOLD)) { c.at = 0; c.step = c.step + 1 < steps.length ? c.step + 1 : loopFrom; }
+          if (c.at > (steps[c.step].seconds ?? HOLD)) { c.at = 0; c.step = (c.step + 1) % steps.length; }
         }
         if (c.step !== shown) { shown = c.step; setStep(c.step); }
         // A paused story sits near the end of its step, where the outcome is visible.
