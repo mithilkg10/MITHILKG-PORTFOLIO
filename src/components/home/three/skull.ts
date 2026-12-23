@@ -114,7 +114,7 @@ export default function skull(): Model {
   sides.forEach((s) => {
     const dir = v(0.87 * s, 0.5, 0).normalize(), side = v(-dir.y, dir.x, 0), L = 2.55, w = 0.17;
     const half: P[] = [[0, w], [L - 0.42, w * 0.9], [L - 0.22, w * 1.5], [L - 0.06, w * 2.1], [L + 0.12, w * 1.9], [L + 0.17, w * 1.05], [L + 0.05, 0], [L + 0.17, -w * 1.05], [L + 0.12, -w * 1.9], [L - 0.06, -w * 2.1], [L - 0.22, -w * 1.5], [L - 0.42, -w * 0.9], [0, -w]];
-    const at = ([a, b]: P, e: number) => dir.clone().multiplyScalar(a * e).addScaledVector(side, b).add(v(0, -1.02, 0.1 + (s > 0 ? 0.05 : 0)));
+    const at = ([a, b]: P, e: number) => dir.clone().multiplyScalar(a * e).addScaledVector(side, b).add(v(0, -1.02, -0.19 + (s > 0 ? 0.05 : 0)));
     [1, -1].forEach((e) => {
       const ring = smooth(half.map((p) => at(p, e)), 5);
       bones.add(ring, () => ICE, () => 0.85, 3.2);
