@@ -70,7 +70,7 @@ export default function skull(): Model {
       const hollow = holes.some((h) => inside(Math.abs(cx), cy, h)), q = t.map((i) => verts[i]), n = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).normalize();
       if (n.z < 0) n.negate();
       const tone = hollow ? VOID : NIGHT.clone().lerp(BLUE, 0.04 + 0.34 * Math.max(0, n.dot(light)) ** 3);
-      q.forEach((p) => { pos.push(p.x, p.y, p.z - (hollow ? 0.12 : 0)); tint.push(tone.r, tone.g, tone.b); });
+      q.forEach((p) => { pos.push(p.x, p.y, p.z); tint.push(tone.r, tone.g, tone.b); });
       if (!hollow) [[0, 1], [1, 2], [2, 0]].forEach(([a, b]) => {
         const key = [t[a], t[b]].sort((x, y) => x - y).join();
         if (seen.has(key)) return;
@@ -104,7 +104,7 @@ export default function skull(): Model {
     const g = new THREE.Group(), glow = new THREE.Mesh(new THREE.CircleGeometry(0.085, 32), new THREE.MeshBasicMaterial({ color: GOLD })), heart = new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color: WHITE }));
     heart.position.z = 0.01;
     g.add(glow, heart);
-    g.position.copy(on(0.57 * s, -0.1, -0.02));
+    g.position.copy(on(0.57 * s, -0.1, 0.06));
     head.add(g);
     return { g, x: g.position.x, y: g.position.y, m: glow.material };
   });
