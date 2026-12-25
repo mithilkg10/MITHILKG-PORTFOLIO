@@ -1,14 +1,14 @@
 # Mithil K Gowda
 
-**Cybersecurity Engineer | Security Operations | SIEM | Detection Engineering | Incident Response**
+**Cyber Security and Secure Systems Engineer**
 
-MSc Cyber Security Engineering, University of Warwick (2026–2027). Currently based in the UK, with flexibility to consider strong cybersecurity opportunities in India.
+MSc Cyber Security Engineering, University of Warwick (2026–2027). Based in the UK and open to roles across cyber security.
 
 At **ISRO LEOS**, I developed a purchase-order and budget analytics application using Flask, JavaScript and Plotly. My security engineering work focuses on Python and Linux, Wazuh-based telemetry, detection workflows, and documented incident investigations.
 
 ## Focus areas
 
-Security Operations · SIEM · Detection Engineering · Incident Response · Network Security · Application Security · Python Security Automation
+Secure Systems · Network Security · Application Security · Identity · Risk · Detection and Response · Python Security Automation
 
 ## Featured security projects
 

@@ -1,6 +1,6 @@
 # Mithil K Gowda Cybersecurity Portfolio
 
-Recruiter-facing portfolio for cybersecurity engineering, security operations, detection engineering, and incident response roles. Mithil K Gowda is pursuing an MSc Cyber Security Engineering at the University of Warwick (2026–2027).
+Recruiter-facing portfolio for cyber security and secure systems roles, from security engineering, networks and applications to risk, detection and response. Mithil K Gowda is pursuing an MSc Cyber Security Engineering at the University of Warwick (2026–2027).
 
 The site leads with ISRO LEOS experience and three flagship projects: [Vyomrix](https://github.com/mithilkg10/VYOMRIX), [ABHEDYA](https://github.com/mithilkg10/Multi-Agent-AI-Cyber-Defense-Framework), and [CarbonEx](https://github.com/mithilkg10/CARBON-EX-PLATFORM).
 

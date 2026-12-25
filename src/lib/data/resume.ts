@@ -6,13 +6,12 @@ export const personal = {
   lastName: "Gowda",
   title: "Cybersecurity Engineer",
   email: "mithil.k.g.10@gmail.com",
-  phone: "+91-8431196506",
   linkedin: "https://www.linkedin.com/in/mithil-k-gowda",
   github: "https://github.com/mithilkg10",
   githubUsername: "mithilkg10",
   location: "United Kingdom",
   summary:
-    "MSc Cyber Security Engineering at the University of Warwick (2026–2027). Focused on security operations, detection engineering, incident response, Python, and Linux.",
+    "MSc Cyber Security Engineering at the University of Warwick (2026–2027). Focused on secure systems, network and application security, risk, detection and response.",
 };
 
 export const education = {
@@ -325,4 +324,3 @@ export const navLinks = [
   { href: "#contact", label: "Contact" },
 ];
 
-export const resumePath = "/resume.pdf";

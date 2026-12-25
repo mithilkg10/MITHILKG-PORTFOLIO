@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onTheme, themeMix } from "@/components/home/theme";
 
-export function ThreatMapBackground() {
+/** themed: follow the homepage's blue and red themes. Other pages stay blue. */
+export function ThreatMapBackground({ themed = false }: { themed?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -12,8 +14,13 @@ export function ThreatMapBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const ink = (alpha: number) => {
+      const t = themed ? themeMix() : 0;
+      return `rgba(${34 + t * 214}, ${211 - t * 157}, ${238 - t * 186}, ${alpha * (1 + t * 0.5)})`;
+    };
     let particles: Particle[] = [];
     let animationFrameId: number;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = { x: -1000, y: -1000 };
 
     // Responsive canvas sizing
@@ -23,10 +30,12 @@ export function ThreatMapBackground() {
     };
     
     setCanvasSize();
-    window.addEventListener("resize", () => {
+    const handleResize = () => {
       setCanvasSize();
       initParticles(); // Reinitialize to spread them out
-    });
+      if (reduced) animate();
+    };
+    window.addEventListener("resize", handleResize);
 
     // Track mouse
     const handleMouseMove = (e: MouseEvent) => {
@@ -65,8 +74,8 @@ export function ThreatMapBackground() {
         if (!ctx) return;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        // Cyan color for nodes
-        ctx.fillStyle = "rgba(34, 211, 238, 0.4)";
+        // Theme colour for nodes
+        ctx.fillStyle = ink(0.4);
         ctx.fill();
       }
     }
@@ -91,7 +100,7 @@ export function ThreatMapBackground() {
           // Connect nearby particles
           if (distance < 120) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(34, 211, 238, ${0.1 - distance / 1200})`; // Faint cyan lines
+            ctx.strokeStyle = ink(0.1 - distance / 1200); // Faint lines
             ctx.lineWidth = 0.5;
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
@@ -106,8 +115,8 @@ export function ThreatMapBackground() {
         
         if (distanceMouse < 180) {
           ctx.beginPath();
-          // Brighter cyan near mouse to look like active scanning
-          ctx.strokeStyle = `rgba(34, 211, 238, ${0.25 - distanceMouse / 720})`;
+          // Brighter near mouse to look like active scanning
+          ctx.strokeStyle = ink(0.25 - distanceMouse / 720);
           ctx.lineWidth = 1;
           ctx.moveTo(particles[i].x, particles[i].y);
           ctx.lineTo(mouse.x, mouse.y);
@@ -126,23 +135,25 @@ export function ThreatMapBackground() {
       });
       drawLines();
       
-      animationFrameId = requestAnimationFrame(animate);
+      if (!reduced) animationFrameId = requestAnimationFrame(animate);
     };
 
     initParticles();
     animate();
+    const forget = themed && reduced ? onTheme(animate) : () => {};
 
     return () => {
-      window.removeEventListener("resize", setCanvasSize);
+      window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(animationFrameId);
+      forget();
     };
-  }, []);
+  }, [themed]);
 
   return (
-    <div className="fixed inset-0 z-[-1] bg-[#020408] pointer-events-none">
+    <div className="fixed inset-0 z-[-1] bg-[var(--ground,#020408)] pointer-events-none">
       {/* Dark radial gradient overlay to keep text readable */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#020408_100%)] z-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--ground,#020408)_100%)] z-10" />
       <canvas
         ref={canvasRef}
         className="block w-full h-full opacity-60"
