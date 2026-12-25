@@ -3,6 +3,7 @@ import { certifications, education, publications } from "@/lib/data/resume";
 import { experience } from "@/lib/data/portfolioOverrides";
 import { Certificate } from "./Certificate";
 import { Scramble } from "./Scramble";
+import { Orbit } from "./scenes";
 
 export function Record() {
   const isro = experience[0];
@@ -16,7 +17,8 @@ export function Record() {
             <h3>University of Warwick</h3>
             <p>MSc Cyber Security Engineering, Coventry, UK</p>
           </article>
-          <article>
+          <article className="space">
+            <Orbit />
             <time>{isro.period}</time>
             <h3>ISRO LEOS</h3>
             <p>{isro.role}</p>

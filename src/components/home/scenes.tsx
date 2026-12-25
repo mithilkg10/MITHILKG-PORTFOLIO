@@ -27,16 +27,74 @@ function Block({ x, y, w, h, className = "", children, at = 0 }: { x: number; y:
   );
 }
 
+/** A point in the same isometric space as Block, measured from the satellite's centre. */
+const iso = (x: number, y: number, z: number) => [x - y, (x + y) / 2 - z];
+const quad = (...corners: [number, number, number][]) => pts(corners.map((c) => iso(...c)));
+const line = (a: [number, number, number], b: [number, number, number]) => `M${iso(...a).join(" ")}L${iso(...b).join(" ")}`;
+
+/** One solar wing: a boom and three framed panels of cells, on the side given by its sign. */
+function Wing({ side }: { side: 1 | -1 }) {
+  const lean = (y: number, k: number): [number, number, number] => [k * 9, side * y, k * -19];
+  return (
+    <g>
+      <path className="boom" d={line([0, side * 14, 0], [0, side * 26, 0])} />
+      {[26, 47, 68].map((y) => (
+        <g key={y} className="panel">
+          <polygon points={quad(lean(y, -1), lean(y + 19, -1), lean(y + 19, 1), lean(y, 1))} />
+          <path d={[line(lean(y + 9.5, -1), lean(y + 9.5, 1)), ...[-0.5, 0, 0.5].map((k) => line(lean(y, k), lean(y + 19, k)))].join("")} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A satellite: foil body, two solar wings, a dish that faces the ground and its signal. */
+export function Satellite({ x, y, at = 0 }: { x: number; y: number; at?: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className="signal">{[0, 1, 2].map((k) => <path key={k} style={after(k * 0.35)} d={`M${-9 - k * 7} ${56 + k * 9}q${9 + k * 7} ${8 + k * 3} ${18 + k * 14} 0`} />)}</g>
+      <g className="block" style={after(at)}>
+        <g className="craft">
+          <Wing side={-1} />
+          <g className="dish">
+            <path d="M0 22V32" />
+            <path className="bowl" d="M-19 42C-17 27 17 27 19 42Z" /><ellipse cx="0" cy="42" rx="19" ry="6.5" /><path d="M-10 41L0 52 10 41" /><circle cx="0" cy="52" r="2.4" />
+          </g>
+          <g className="hot">
+            <polygon className="left" points={quad([-14, 14, 17], [14, 14, 17], [14, 14, -17], [-14, 14, -17])} />
+            <polygon className="right" points={quad([14, -14, 17], [14, 14, 17], [14, 14, -17], [14, -14, -17])} />
+            <polygon className="top" points={quad([-14, -14, 17], [14, -14, 17], [14, 14, 17], [-14, 14, 17])} />
+            <ellipse className="lens" cx="14" cy="7" rx="6" ry="8" /><path className="foil" d="M0-3V31M-28-5L0 9" />
+          </g>
+          <path className="boom" d="M0-17V-31" /><circle className="tip" cx="0" cy="-33" r="2.6" />
+          <Wing side={1} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** The satellite alone on its orbit, beside the ISRO entry. */
+export function Orbit() {
+  return (
+    <svg className="hx-art hx-orbit" viewBox="0 0 240 170" aria-hidden="true">
+      <ellipse className="ring" cx="120" cy="84" rx="114" ry="44" transform="rotate(-14 120 84)" />
+      <Satellite x={120} y={76} />
+    </svg>
+  );
+}
+
 /** Three steps up: degree, space agency, master's. */
 export function Journey() {
   return (
     <Art>
-      <Wire d="M20 424 Q60 400 100 330 Q180 330 274 224 Q370 220 450 112 L540 40" tone="hot" at={0.9} />
+      <Wire d="M20 424 Q60 400 100 330 Q180 330 274 262 Q370 250 450 112 L540 40" tone="hot" at={0.9} />
       <Block x={100} y={330} w={74} h={60} at={0.1}><path className="icon" d="M100 306l30 13-30 13-30-13zM80 325v12c10 9 30 9 40 0v-12M130 319v16" /></Block>
-      <Block x={274} y={224} w={74} h={166} at={0.4}><path className="icon" d="M262 212l12-12 14 14-12 12zM260 210l-15-15-10 10 15 15M290 216l15 15-10 10-15-15M280 204l8-8M286 190a10 10 0 0 1 8 8" /></Block>
+      <Block x={274} y={262} w={74} h={128} at={0.4} />
+      <Satellite x={274} y={176} at={1.1} />
       <Block x={450} y={112} w={74} h={278} className="hot" at={0.7}><path className="icon" d="M450 82l22 9v15c0 14-10 22-22 28-12-6-22-14-22-28V91zM441 107l7 7 12-13" /></Block>
       <g className="tell" style={after(1.2)}><text x="100" y="272">B.Tech</text><text x="100" y="291" className="sub">2022 to 2026</text></g>
-      <g className="tell" style={after(1.7)}><text x="274" y="164">ISRO LEOS</text><text x="274" y="183" className="sub">Intern, 2025</text></g>
+      <g className="tell" style={after(1.7)}><text x="262" y="92">ISRO LEOS</text><text x="262" y="111" className="sub">Intern, 2025</text></g>
       <g className="tell" style={after(2.2)}><text x="450" y="42">Warwick MSc</text><text x="450" y="61" className="sub">Now</text></g>
     </Art>
   );

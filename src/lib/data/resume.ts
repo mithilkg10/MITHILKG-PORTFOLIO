@@ -11,7 +11,7 @@ export const personal = {
   githubUsername: "mithilkg10",
   location: "United Kingdom",
   summary:
-    "MSc Cyber Security Engineering at the University of Warwick (2026–2027). Focused on security operations, detection engineering, incident response, Python, and Linux.",
+    "MSc Cyber Security Engineering at the University of Warwick (2026–2027). Focused on secure systems, network and application security, risk, detection and response.",
 };
 
 export const education = {

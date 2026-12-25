@@ -9,11 +9,11 @@ type Shot = { label: string; short: string; big: string; title: string; text: st
 /** Six frames of ten seconds. The row under the screen says the same in brief, for anyone who does not wait. */
 const shots: Shot[] = [
   { label: "Who I am", short: "MSc at Warwick, former ISRO intern", big: "Warwick", title: "MSc Cyber Security Engineering, 2026 to 2027", text: "Before that, nine weeks as an intern at ISRO LEOS and a B.Tech with a CGPA of 8.8.", link: "Experience and study", href: "#experience", art: <Journey /> },
-  { label: "What I built", short: "A SOC platform with 39 rules", big: "39", title: "detection rules in a security platform I built", text: "VYOMRIX reads logs, finds the attack and helps an analyst stop it. It covers 33 ATT&CK techniques.", link: "See VYOMRIX", href: "#vyomrix", art: <Rules /> },
+  { label: "What I built", short: "A security platform with 39 rules", big: "39", title: "detection rules in a security platform I built", text: "VYOMRIX reads logs, finds the attack and helps an analyst stop it. It covers 33 ATT&CK techniques.", link: "See VYOMRIX", href: "#vyomrix", art: <Rules /> },
   { label: "What I investigated", short: "Six attacks, each with evidence", big: "6", title: "attacks run and investigated in my lab", text: "Five passed. One is marked partial, because the evidence proved only some of it.", link: "Open the cases", href: "#lab", art: <Cases /> },
   { label: "What I prevent", short: "97% of test fraud flagged", big: "97%", title: "of fraud value flagged by Veto", text: "35 readable rules score each payment and a person decides. Measured on a synthetic bank.", link: "See Veto", href: "#veto", art: <Pounds /> },
   { label: "What I research", short: "First author, accepted twice", big: "2", title: "first-author acceptances for AI cyber defence", text: "A talk at ICIICE 2026 and a book chapter. Three models score traffic and lead attackers into a decoy.", link: "Read the research", href: "#research", art: <Hive /> },
-  { label: "Where I fit", short: "9 certificates, open to roles", big: "9", title: "certificates, from Google, IBM, Cisco and more", text: "I am looking for SOC, detection, incident response and security engineering roles in the UK.", link: "Contact me", href: "#contact", art: <Wall /> },
+  { label: "Where I fit", short: "Open to roles across cyber security", big: "9", title: "certificates, from Google, IBM, Cisco and more", text: "I am open to cyber security roles across the UK: secure systems, networks, applications, identity, risk, and detection and response.", link: "Contact me", href: "#contact", art: <Wall /> },
 ];
 
 /** One minute about MKG, in six drawings that follow each other, between two strips of film. */

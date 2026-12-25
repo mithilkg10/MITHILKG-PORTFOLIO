@@ -20,10 +20,10 @@ const jetbrainsMono = JetBrains_Mono({
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://mithilkg-portfolio.vercel.app';
 
 export const metadata: Metadata = {
-  title: "Mithil K Gowda | Cybersecurity Engineer",
+  title: "Mithil K Gowda | Cyber Security and Secure Systems Engineer",
   description:
-    "MSc Cyber Security Engineering at the University of Warwick. Security operations, detection engineering, incident response, Python and Linux.",
-  keywords: ["Cybersecurity Engineer", "Security Operations", "Detection Engineering", "Incident Response", "Python", "Linux", "Wazuh", "University of Warwick"],
+    "Cyber security and secure systems engineer. MSc Cyber Security Engineering at the University of Warwick. Secure systems, networks, applications, risk, detection and response.",
+  keywords: ["Cyber Security Engineer", "Secure Systems", "Network Security", "Application Security", "Security Operations", "Incident Response", "Risk", "Python", "Linux", "Wazuh", "University of Warwick"],
   authors: [{ name: "Mithil K Gowda", url: baseUrl }],
   creator: "Mithil K Gowda",
   metadataBase: new URL(baseUrl),
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: "Mithil K Gowda | Cybersecurity Engineer",
-    description: "Security operations, detection engineering and incident response. MSc Cyber Security Engineering at the University of Warwick.",
+    title: "Mithil K Gowda | Cyber Security and Secure Systems Engineer",
+    description: "Secure systems, networks, applications, risk, detection and response. MSc Cyber Security Engineering at the University of Warwick.",
     url: baseUrl,
     siteName: "Mithil K Gowda Portfolio",
     images: [
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
         alt: "Mithil K Gowda - Cybersecurity Engineer",
       },
     ],
-    locale: "en_US",
+    locale: "en_GB",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mithil K Gowda | Cybersecurity Engineer",
-    description: "Security operations, detection engineering and incident response. MSc Cyber Security Engineering at the University of Warwick.",
+    title: "Mithil K Gowda | Cyber Security and Secure Systems Engineer",
+    description: "Secure systems, networks, applications, risk, detection and response. MSc Cyber Security Engineering at the University of Warwick.",
     creator: "@mithilkgowda",
     images: [`${baseUrl}/og-image.jpg`],
   },
@@ -76,7 +76,7 @@ const jsonLd = {
     "https://github.com/mithilkg10",
     "https://www.linkedin.com/in/mithil-k-gowda"
   ],
-  "knowsAbout": ["Security Operations", "Detection Engineering", "Incident Response", "Python", "Linux", "Wazuh"],
+  "knowsAbout": ["Cyber Security", "Secure Systems", "Network Security", "Application Security", "Risk Assessment", "Detection Engineering", "Incident Response", "Python", "Linux", "Wazuh"],
   "affiliation": {
     "@type": "CollegeOrUniversity",
     "name": "University of Warwick"
